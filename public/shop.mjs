@@ -1,14 +1,39 @@
 import {t, getLanguage} from './i18n.mjs';
 import {products} from './catalog.mjs';
-const money=value=>`RM ${value.toFixed(2)}`;
+import {formatMoney, formatBaseMoney} from './currency.mjs';
+const money=formatMoney;
 const catalog=document.querySelector('#catalog');
+const productDialog=document.querySelector('#product-dialog');
+const productDialogAdd=document.querySelector('#product-dialog-add');
+const categoryLabels={bags:'Bags & totes',charms:'Bag charms',jewelry:'Jewelry'};
+let selectedProduct=null;
 function renderCatalog(){
  catalog.replaceChildren();
  for(const p of products){
  const card=document.createElement('article');card.className='product-card';card.dataset.category=p.category;
- card.innerHTML=`<div class="image-wrapper"><img src="${p.image}" alt="${t(p.name)}" loading="lazy"></div><div class="product-info"><h3 class="product-title">${t(p.name)}</h3><p class="product-desc">${t(p.description)}</p><div class="product-buy"><span class="price">${money(p.price)}</span><button class="add-btn" data-add="${p.id}">${t('Add to bag')}</button></div></div>`;
+ const image=productDialog
+  ?`<button class="image-wrapper product-image-button" type="button" data-product-view="${p.id}" aria-label="${t('View {name}',{name:t(p.name)})}"><img src="${p.image}" alt="${t(p.name)}" loading="lazy"></button>`
+  :`<div class="image-wrapper"><img src="${p.image}" alt="${t(p.name)}" loading="lazy"></div>`;
+ card.innerHTML=`${image}<div class="product-info"><h3 class="product-title">${t(p.name)}</h3><p class="product-desc">${t(p.description)}</p><div class="product-buy"><span class="price">${money(p.price)}</span><button class="add-btn" data-add="${p.id}">${t('Add to bag')}</button></div></div>`;
  catalog.append(card);
 }
+}
+function openProduct(product){
+ if(!productDialog)return;
+ selectedProduct=product;
+ updateProductDialog();
+ productDialog.showModal();
+}
+function updateProductDialog(){
+ if(!selectedProduct||!productDialog)return;
+ const product=selectedProduct;
+ document.querySelector('#product-dialog-image').src=product.image;
+ document.querySelector('#product-dialog-image').alt=t(product.name);
+ document.querySelector('#product-dialog-category').textContent=t(categoryLabels[product.category]);
+ document.querySelector('#product-dialog-title').textContent=t(product.name);
+ document.querySelector('#product-dialog-description').textContent=t(product.description);
+ document.querySelector('#product-dialog-price').textContent=money(product.price);
+ productDialogAdd.dataset.add=product.id;
 }
 renderCatalog();
 for(const button of document.querySelectorAll('.filter-btn'))button.addEventListener('click',()=>{
@@ -21,7 +46,7 @@ const vipSubmit=document.querySelector("#vip-submit");
 const vipStatus=document.querySelector("#vip-status");
 const bag=document.querySelector('#bag-dialog');const status=document.querySelector('#bag-status');
 function renderBag(data){
- items=data.items;if(!vipSending&&vipStatus.textContent===t('Add a piece to your bag to join the waiting list.')&&items.length)vipStatus.textContent='';vipSubmit.disabled=busy||vipSending||!items.length;const count=items.reduce((n,p)=>n+p.quantity,0);document.querySelector('#bag-count').textContent=count;const appCount=document.querySelector('#app-bag-count');if(appCount){appCount.textContent=count;appCount.hidden=count===0;}document.querySelector('#bag-total').textContent=money(data.total);
+ items=data.items;if(!vipSending&&vipStatus.textContent===t('Add a piece to your bag to join the waiting list.')&&items.length)vipStatus.textContent='';vipSubmit.disabled=busy||vipSending||!items.length;const count=items.reduce((n,p)=>n+p.quantity,0);for(const countElement of document.querySelectorAll('#app-bag-count, #bag-count')){countElement.textContent=count;if(countElement.id==='app-bag-count')countElement.hidden=count===0;}document.querySelector('#bag-total').textContent=money(data.total);
  const target=document.querySelector('#bag-items');target.replaceChildren();
  if(!items.length){const empty=document.createElement('p');empty.textContent=t("Your bag is waiting for a little character. Explore the collection to find your piece.");target.append(empty);}
  for(const p of items){const row=document.createElement('div');row.className='bag-row';row.innerHTML=`<img src="${p.image}" alt=""><div><h3>${t(p.name)}</h3><p>${money(p.price)} ${t('each')}</p><div class="quantity"><button data-quantity="${p.id}" data-value="${p.quantity-1}" aria-label="${t('Decrease {name} quantity',{name:t(p.name)})}">−</button><span>${p.quantity}</span><button data-quantity="${p.id}" data-value="${p.quantity+1}" aria-label="${t('Increase {name} quantity',{name:t(p.name)})}" ${p.quantity>=20?'disabled':''}>+</button><button data-quantity="${p.id}" data-value="0" aria-label="${t('Remove {name}',{name:t(p.name)})}">${t('Remove')}</button></div></div>`;target.append(row);}
@@ -34,11 +59,13 @@ async function changeBag(id,quantity){
  finally{busy=false;vipSubmit.disabled=vipSending||!items.length;document.querySelectorAll('[data-add]').forEach(b=>b.disabled=false);document.querySelectorAll('[data-quantity]').forEach(b=>b.disabled=Number(b.dataset.value)>20);}
 }
 document.addEventListener('click',async event=>{
- const add=event.target.closest('[data-add]');if(add){if(busy)return;bag.showModal();try{await loadBag();await changeBag(add.dataset.add,Math.min(20,(items.find(p=>p.id===add.dataset.add)?.quantity||0)+1));}catch{status.textContent=t("We could not open your bag. Please try again.");}}
+ const view=event.target.closest('[data-product-view]');if(view){const product=products.find(item=>item.id===view.dataset.productView);if(product)openProduct(product);}
+ const add=event.target.closest('[data-add]');if(add){if(busy)return;if(productDialog?.open)productDialog.close();bag.showModal();try{await loadBag();await changeBag(add.dataset.add,Math.min(20,(items.find(p=>p.id===add.dataset.add)?.quantity||0)+1));}catch{status.textContent=t("We could not open your bag. Please try again.");}}
  const quantity=event.target.closest('[data-quantity]');if(quantity)await changeBag(quantity.dataset.quantity,Number(quantity.dataset.value));
  const close=event.target.closest('[data-close]');if(close)document.getElementById(close.dataset.close).close();
 });
-document.querySelector('#open-bag').addEventListener('click',()=>{bag.showModal();loadBag().catch(()=>status.textContent=t("We could not load your bag. Please try again."));});
+const bagButton=document.querySelector('#app-bag, #open-bag');
+bagButton.addEventListener('click',()=>{bag.showModal();loadBag().catch(()=>status.textContent=t("We could not load your bag. Please try again."));});
 for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
 loadBag().catch(()=>{});
 const chat=document.querySelector('#chat-dialog');document.querySelector('#open-chat').addEventListener('click',()=>chat.showModal());
@@ -57,7 +84,13 @@ window.addEventListener('languagechange',()=>{
  const filter=document.querySelector('.filter-btn.active').dataset.filter;
  document.querySelectorAll('.product-card').forEach(card=>card.classList.toggle('hidden',filter!=='all'&&filter!==card.dataset.category));
  renderBag({items,total:items.reduce((sum,p)=>sum+p.price*p.quantity,0)});
+ updateProductDialog();
  status.textContent='';
+});
+window.addEventListener('currencychange',()=>{
+ renderCatalog();
+ renderBag({items,total:items.reduce((sum,p)=>sum+p.price*p.quantity,0)});
+ updateProductDialog();
 });
 
 vipForm.addEventListener('submit',async event=>{
@@ -66,9 +99,9 @@ vipForm.addEventListener('submit',async event=>{
  if(!items.length){vipStatus.textContent=t('Add a piece to your bag to join the waiting list.');return;}
  if(!vipForm.reportValidity())return;
  vipSending=true;vipSubmit.disabled=true;
- const snapshot=items.map(p=>`${p.name} [${p.id}] × ${p.quantity} — ${money(p.price)} each — ${money(p.price*p.quantity)}`).join('\n');
+ const snapshot=items.map(p=>`${p.name} [${p.id}] × ${p.quantity} — ${formatBaseMoney(p.price)} each — ${formatBaseMoney(p.price*p.quantity)}`).join('\n');
  vipForm.elements.selection.value=snapshot;
- vipForm.elements.subtotal.value=money(items.reduce((sum,p)=>sum+p.price*p.quantity,0));
+ vipForm.elements.subtotal.value=formatBaseMoney(items.reduce((sum,p)=>sum+p.price*p.quantity,0));
  vipForm.elements.language.value=getLanguage();
  const body=new URLSearchParams(new FormData(vipForm)).toString();
  vipStatus.textContent=t('Sending your request…');

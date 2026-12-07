@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f6f3eb">
+  <meta name="theme-color" content="#0b0b0b">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Coscolin">
   <link rel="manifest" href="/app/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/icons/icon-180.png">
@@ -18,10 +18,6 @@
     <a class="app-brand" href="/app/" aria-label="Coscolin home">
       <img src="/images/coscolin-logo-script.png" alt="" width="2151" height="731">
     </a>
-    <div class="app-actions">
-      <label class="language-picker"><span class="visually-hidden">Language</span><select id="language-select" aria-label="Language"><option value="es" data-language-option lang="es" selected>Español</option><option value="en" data-language-option lang="en">English</option><option value="zh-Hant" data-language-option lang="zh-Hant">繁體中文</option></select></label>
-      <button id="open-bag" class="bag-top" type="button" aria-label="Shopping bag">Bag <span id="bag-count">0</span></button>
-    </div>
   </header>
 
   <main>
@@ -42,7 +38,7 @@
     </section>
 
     <section class="app-catalog-screen" id="app-catalog-screen" aria-labelledby="app-catalog-title">
-      <div class="catalog-heading"><p class="eyebrow">The collection</p><h1 id="app-catalog-title">Find your piece.</h1><p>Explore the full collection, with current prices in Malaysian Ringgit.</p></div>
+      <div class="catalog-heading"><p class="eyebrow">The collection</p><h1 id="app-catalog-title">Find your piece.</h1><p>Explore the full collection, with prices in your selected currency.</p></div>
       <nav class="filter-container" aria-label="Filter collections">
         <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">All Items</button>
         <button type="button" class="filter-btn" data-filter="bags" aria-pressed="false">Bags &amp; Totes</button>
@@ -53,7 +49,21 @@
     </section>
   </main>
 
-  <footer class="app-footer">Coscolin · House of Design <span>Prices in Malaysian Ringgit (MYR).</span></footer>
+  <footer class="app-footer">Coscolin · House of Design <span>Prices in selected currency.</span></footer>
+
+  <dialog id="product-dialog" aria-labelledby="product-dialog-title">
+    <div class="product-dialog-image">
+      <img id="product-dialog-image" src="" alt="">
+      <button type="button" data-close="product-dialog" aria-label="Close product details">&times;</button>
+    </div>
+    <div class="product-dialog-content">
+      <p class="eyebrow" id="product-dialog-category"></p>
+      <h2 id="product-dialog-title"></h2>
+      <p id="product-dialog-description"></p>
+      <strong class="product-dialog-price" id="product-dialog-price"></strong>
+      <button class="primary-button" id="product-dialog-add" type="button" data-add="" disabled>Add to bag</button>
+    </div>
+  </dialog>
 
   <dialog id="bag-dialog" aria-labelledby="bag-title">
     <div class="panel-head"><h2 id="bag-title">Your shopping bag</h2><button data-close="bag-dialog" aria-label="Close shopping bag">&times;</button></div>
@@ -83,13 +93,21 @@
     <form id="chat-form"><label for="chat-input">Your message</label><div class="chat-entry"><input id="chat-input" maxlength="1200" required placeholder="A gift under RM 100…"><button class="primary-button" type="submit">Send</button></div></form>
   </dialog>
 
-  <nav class="app-nav" aria-label="App navigation">
-    <button type="button" class="active" data-screen="shop"><span aria-hidden="true">⌂</span>Shop</button>
-    <button type="button" data-screen="catalog"><span aria-hidden="true">▦</span>Catalog</button>
-    <button type="button" id="app-bag"><span class="nav-icon" aria-hidden="true">▱</span><span id="app-bag-count" class="app-bag-count" aria-hidden="true" hidden></span>Bag</button>
-    <button type="button" id="app-concierge"><span aria-hidden="true">☏</span>Concierge</button>
-  </nav>
+  <div class="app-dock">
+    <div class="app-preferences">
+      <label><span class="visually-hidden">Language</span><select id="language-select" aria-label="Language"><option value="es" data-language-option lang="es" selected>Español</option><option value="en" data-language-option lang="en">English</option><option value="zh-Hant" data-language-option lang="zh-Hant">繁體中文</option></select></label>
+      <label><span class="visually-hidden">Currency</span><select id="currency-select" aria-label="Currency"><option value="MYR">MYR · RM</option><option value="USD">USD · $</option><option value="EUR">EUR · €</option><option value="GBP">GBP · £</option><option value="SGD">SGD · S$</option><option value="IDR">IDR · Rp</option></select></label>
+    </div>
+    <p id="currency-rate-status" class="currency-rate-status" role="status" aria-live="polite"></p>
+    <nav class="app-nav" aria-label="App navigation">
+      <button type="button" class="active" data-screen="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18l-1.6-6H4.6L3 10Z"/><path d="M4 10v10h16V10M9 20v-6h6v6M3 10a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0"/></svg><span>Shop</span></button>
+      <button type="button" data-screen="catalog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/><path d="M7 6.5h.01M17 6.5h.01"/></svg><span>Catalog</span></button>
+      <button type="button" id="app-bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l1 13H3L4 8Z"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/><path d="m9 12 1 1-1 1 1 1m4-3 1 1-1 1 1 1"/></svg><span id="app-bag-count" class="app-bag-count" aria-hidden="true" hidden></span><span>Bag</span></button>
+      <button type="button" id="app-concierge"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 5h4m-2 13h.01"/></svg><span>Customer service</span></button>
+    </nav>
+  </div>
 
+  <script type="module" src="/currency.mjs"></script>
   <script type="module" src="/app.mjs"></script>
   <script type="module" src="/shop.mjs"></script>
   <script type="module" src="/app/app-shell.mjs"></script>
