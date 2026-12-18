@@ -1,4 +1,7 @@
 export const products = [
+ {id:'flower-pouchy',name:'Flower Pouchy',category:'bags',price:30,image:'/images/flower-pouchy.png',description:'Handmade floral cotton pouch with loop handle and zip closure.'},
+ {id:'monochrome-drawstring',name:'Monochrome Drawstring Bag',category:'bags',price:135,image:'/images/monochrome-drawstring-bag.jpg',description:'Graphic maze pattern with contrast base and adjustable cinch cords.'},
+ {id:'olive-utility-tote',name:'Olive Utility Pocket Tote',category:'bags',price:165,image:'/images/olive-utility-pocket-tote.jpg',description:'Repurposed olive denim with structured dual front utility pockets.'},
  {id:'terra',name:'Terra Mare Blue Tote',category:'bags',price:245,image:'/images/terra-mare-blue-tote.png',description:'Denim, rope handles, and an eye for detail.'},
  {id:'valencia',name:'Valencia Market Tote',category:'bags',price:225,image:'/images/valencia-bags.png',description:'A choice of indigo, embroidered and graphic designs.'},
  {id:'military',name:'Military Utility Bag',category:'bags',price:150,image:'/images/military-bag.jpg',description:'Soft olive tones. An everyday utility silhouette.'},
