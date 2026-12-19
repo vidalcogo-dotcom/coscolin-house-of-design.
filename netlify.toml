@@ -1,4 +1,14 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
 [build]
   publish = "public"
+
 [functions]
   directory = "netlify/functions"
+
+[[redirects]]
+  from = "https://coscolin-house-of-design.netlify.app/*"
+  to = "https://cosolin.com/:splat"
+  status = 301
+  force = true
+
