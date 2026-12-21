@@ -6,9 +6,3 @@
 [functions]
   directory = "netlify/functions"
 
-[[redirects]]
-  from = "https://coscolin-house-of-design.netlify.app/*"
-  to = "https://cosolin.com/:splat"
-  status = 301
-  force = true
-
