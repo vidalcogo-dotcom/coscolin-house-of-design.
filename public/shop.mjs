@@ -13,7 +13,7 @@ function renderCatalog(){
  const card=document.createElement('article');card.className='product-card';card.dataset.category=p.category;
  const image=productDialog
   ?`<button class="image-wrapper product-image-button" type="button" data-product-view="${p.id}" aria-label="${t('View {name}',{name:t(p.name)})}"><img src="${p.image}" alt="${t(p.name)}" loading="lazy"></button>`
-  :`<div class="image-wrapper"><img src="${p.image}" alt="${t(p.name)}" loading="lazy"></div>`;
+  :`<div class="image-wrapper${p.gallery?' has-second-photo':''}"><img src="${p.image}" alt="${t(p.name)}" loading="lazy">${p.gallery?`<img class="second-photo" src="${p.gallery[1]}" alt="" loading="lazy">`:''}</div>`;
  card.innerHTML=`${image}<div class="product-info"><h3 class="product-title">${t(p.name)}</h3><p class="product-desc">${t(p.description)}</p><div class="product-buy"><span class="price">${money(p.price)}</span><button class="add-btn" data-add="${p.id}">${t('Add to bag')}</button></div></div>`;
  catalog.append(card);
 }
@@ -21,14 +21,26 @@ function renderCatalog(){
 function openProduct(product){
  if(!productDialog)return;
  selectedProduct=product;
+ document.querySelector('#product-dialog-image').src=product.image;
  updateProductDialog();
  productDialog.showModal();
 }
 function updateProductDialog(){
  if(!selectedProduct||!productDialog)return;
  const product=selectedProduct;
- document.querySelector('#product-dialog-image').src=product.image;
- document.querySelector('#product-dialog-image').alt=t(product.name);
+ const dialogImage=document.querySelector('#product-dialog-image');
+ dialogImage.alt=t(product.name);
+ const thumbs=document.querySelector('#product-dialog-gallery');
+ if(thumbs){
+  thumbs.replaceChildren();thumbs.hidden=!product.gallery;
+  for(const [index,src] of (product.gallery||[]).entries()){
+   const thumb=document.createElement('button');thumb.type='button';thumb.setAttribute('aria-label',t('Show photo {number}',{number:index+1}));
+   thumb.setAttribute('aria-pressed',String(dialogImage.getAttribute('src')===src));
+   thumb.innerHTML=`<img src="${src}" alt="">`;
+   thumb.addEventListener('click',()=>{dialogImage.src=src;for(const b of thumbs.children)b.setAttribute('aria-pressed',String(b===thumb));});
+   thumbs.append(thumb);
+  }
+ }
  document.querySelector('#product-dialog-category').textContent=t(categoryLabels[product.category]);
  document.querySelector('#product-dialog-title').textContent=t(product.name);
  document.querySelector('#product-dialog-description').textContent=t(product.description);
