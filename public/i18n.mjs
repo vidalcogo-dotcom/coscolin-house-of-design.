@@ -147,7 +147,12 @@ const translations = {
   "Open this page in Chrome, tap the three-dot menu, then choose “Install app” or “Add to Home screen”.": "在 Chrome 開啟此頁面，點選三點選單，再選擇「安裝應用程式」或「加到主畫面」。",
   "Explore collection": "探索商品系列",
   "Choose and shop": "選擇並購買",
-  "Coscolin handmade gemstone jewelry and braided pendants arranged on natural stone": "Coscolin 手工寶石飾品與編織吊墜，陳列於天然石材上"
+  "Coscolin handmade gemstone jewelry and braided pendants arranged on natural stone": "Coscolin 手工寶石飾品與編織吊墜，陳列於天然石材上",
+  "Coscolin collection": "Coscolin 商品系列",
+  "Man in a white shirt and green cap holding the floral Flower Pouchy against a sunlit wall": "身穿白襯衫、頭戴綠色帽子的男士，在陽光灑落的牆前手持花卉圖案的 Flower Pouchy",
+  "Yin & Yang Heart Pendant": "陰陽之心吊墜",
+  "Knotted cord pendant of infinite time, a symbol of true love commitment.": "象徵永恆時光的繩結吊墜，寓意真愛的承諾。",
+  "Show photo {number}": "顯示第 {number} 張照片"
 };
 const spanish = {
   "A little ahead of the crowd": "Un paso por delante",
@@ -297,7 +302,12 @@ const spanish = {
   "Open this page in Chrome, tap the three-dot menu, then choose “Install app” or “Add to Home screen”.": "Abre esta página en Chrome, toca el menú de tres puntos y elige «Instalar app» o «Añadir a pantalla de inicio».",
   "Explore collection": "Explorar la colección",
   "Choose and shop": "Mira, Elige, Compra",
-  "Coscolin handmade gemstone jewelry and braided pendants arranged on natural stone": "Joyas artesanales con piedras preciosas y colgantes trenzados de Coscolin sobre piedra natural"
+  "Coscolin handmade gemstone jewelry and braided pendants arranged on natural stone": "Joyas artesanales con piedras preciosas y colgantes trenzados de Coscolin sobre piedra natural",
+  "Coscolin collection": "Colección Coscolin",
+  "Man in a white shirt and green cap holding the floral Flower Pouchy against a sunlit wall": "Hombre con camisa blanca y gorra verde sostiene el Flower Pouchy floral frente a una pared soleada",
+  "Yin & Yang Heart Pendant": "Colgante Corazón Yin y Yang",
+  "Knotted cord pendant of infinite time, a symbol of true love commitment.": "Colgante de nudos del tiempo infinito, símbolo del compromiso del amor verdadero.",
+  "Show photo {number}": "Mostrar foto {number}"
 };
 let language = 'es';
 try { const saved = localStorage.getItem('coscolin-language'); if (['en', 'es', 'zh-Hant'].includes(saved)) language = saved; } catch {}

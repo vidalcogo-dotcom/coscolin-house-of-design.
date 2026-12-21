@@ -155,3 +155,21 @@ dialog::backdrop{background:#1b211acc;backdrop-filter:blur(3px)}
  #chat-dialog{width:min(620px,calc(100% - 2rem))}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* Products with more than one photo can be browsed in the product view. */
+.product-dialog-gallery{display:flex;gap:.5rem;padding:.75rem 1.2rem 0}
+.product-dialog-gallery[hidden]{display:none}
+.product-dialog-gallery button{width:56px;height:56px;padding:0;overflow:hidden;border:2px solid transparent;border-radius:10px;background:#18181b;opacity:.65}
+.product-dialog-gallery button[aria-pressed="true"]{border-color:var(--clay);opacity:1}
+.product-dialog-gallery img{display:block;width:100%;height:100%;object-fit:cover}
+/* Lifestyle photos fill the card around the person wearing the piece. */
+.image-wrapper img[src$="terra-mare-laura-hero.jpg"],.product-dialog-image img[src$="terra-mare-laura-hero.jpg"]{object-position:52% center}
+/* The Flower Pouchy campaign hero: keep his face and the call to action clear. */
+.app-hero{aspect-ratio:1122/1402;background:#d3b7a3}
+.app-hero>img{object-position:center top}
+.hero-cta{top:auto;bottom:7%}
+@media(max-width:699px){
+ body:not([data-screen="catalog"]) .app-hero{background:linear-gradient(180deg,#cdb3a3 40%,#b39886 75%,#0b0b0b)}
+ body:not([data-screen="catalog"]) .app-hero::after{display:none}
+ body:not([data-screen="catalog"]) .app-hero>img{top:calc(48px + env(safe-area-inset-top));bottom:auto;height:auto;aspect-ratio:1122/1402;-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent)}
+ body:not([data-screen="catalog"]) .hero-cta{bottom:calc(215px + env(safe-area-inset-bottom))}
+}
