@@ -26,10 +26,11 @@ async function updateOrder(id: number, body: Record<string, unknown>) {
  if (!order) return fail('Order not found.', 404);
  const action = body.action;
  if (action === 'mark_paid') {
-  if (!['awaiting_payment', 'proof_uploaded', 'cancelled'].includes(order.status)) return fail('This order is already paid.');
-  if (order.status === 'cancelled') {
-   // Late payment: re-reserve stock where available, otherwise the units become pre-orders.
-   await db.transaction(async tx => {
+  const marked = await db.transaction(async tx => {
+   const [current] = await tx.select().from(orders).where(eq(orders.id,id)).for('update');
+   if(!current || !['awaiting_payment','proof_uploaded','cancelled'].includes(current.status)) return false;
+   if(current.status === 'cancelled') {
+    // Late payment: re-reserve stock where available; excess is pre-order.
     const items = await tx.select().from(orderItems).where(eq(orderItems.orderId, id));
     const locked = await tx.select().from(productStock).where(inArray(productStock.productId, items.map(i => i.productId))).for('update');
     for (const item of items) {
@@ -37,9 +38,11 @@ async function updateOrder(id: number, body: Record<string, unknown>) {
      if (ready) await tx.update(productStock).set({ stock: sql`${productStock.stock} - ${ready}`, updatedAt: new Date() }).where(eq(productStock.productId, item.productId));
      await tx.update(orderItems).set({ readyQuantity: ready }).where(and(eq(orderItems.orderId, id), eq(orderItems.productId, item.productId)));
     }
-    await tx.update(orders).set({ status: 'paid', paidAt: new Date(), cancelledAt: null }).where(eq(orders.id, id));
-   });
-  } else await db.update(orders).set({ status: 'paid', paidAt: new Date() }).where(eq(orders.id, id));
+   }
+   await tx.update(orders).set({ status:'paid', paidAt:new Date(), cancelledAt:null }).where(eq(orders.id,id));
+   return true;
+  });
+  if(!marked) return fail('This order is already paid.');
  } else if (action === 'set_delivery_fee') {
   const fee = Number(body.fee);
   if (!Number.isFinite(fee) || fee < 0 || fee > 5000) return fail('Enter a delivery fee between RM 0 and RM 5000.');

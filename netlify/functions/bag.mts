@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { db } from '../../db/index.js';
 import { cartItems } from '../../db/schema.js';
 import { products } from '../../public/catalog.mjs';
@@ -18,8 +18,11 @@ export default async (req: Request) => {
    const { productId, quantity } = body;
    if (!products.some(p=>p.id===productId) || !Number.isInteger(quantity) || quantity<0 || quantity>20) return Response.json({error:'Choose a valid item and quantity from 0 to 20.'},{status:400,headers});
    const condition=and(eq(cartItems.sessionId,sessionId),eq(cartItems.productId,productId));
-   if (quantity===0) await db.delete(cartItems).where(condition);
-   else await db.insert(cartItems).values({sessionId,productId,quantity}).onConflictDoUpdate({target:[cartItems.sessionId,cartItems.productId],set:{quantity,updatedAt:new Date()}});
+   await db.transaction(async tx => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${sessionId}, 0))`);
+    if (quantity===0) await tx.delete(cartItems).where(condition);
+    else await tx.insert(cartItems).values({sessionId,productId,quantity}).onConflictDoUpdate({target:[cartItems.sessionId,cartItems.productId],set:{quantity,updatedAt:new Date()}});
+   });
   }
   const rows=await db.select().from(cartItems).where(eq(cartItems.sessionId,sessionId));
   const stock=await stockMap();

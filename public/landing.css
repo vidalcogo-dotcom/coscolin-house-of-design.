@@ -26,7 +26,7 @@ header.brand-header {
   background: #b4a591;
 }
 .hero-visual { position: absolute; inset: 0; overflow: hidden; z-index: -2; }
-/* Anchor the photograph and its zoom to the top so Laura's head stays visible. */
+/* Anchor the photograph and its zoom to the top so his face stays visible. */
 .hero-visual .campaign-image { width: 100%; height: 100%; max-height: none; object-fit: cover; object-position: 45% top; transform-origin: 53% top; animation: sunlit-drift 18s ease-in-out infinite alternate; }
 .hero-layout::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, transparent 48%, #25271f85 100%), linear-gradient(0deg, #25271f66, transparent 24%); }
 .hero-intro { justify-self: end; position: relative; width: 36%; padding: 3rem 3vw 5rem 1rem; color: #fffaf0; text-align: center; text-shadow: 0 2px 18px #25271f50; }
@@ -57,7 +57,7 @@ header.brand-header {
   .shop-nav a { display: inline-block; }
   .hero-layout { min-height: 680px; min-height: max(640px, calc(100svh - 180px)); align-items: end; }
   .hero-visual { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .hero-visual .campaign-image { object-position: 53% top; }
+  .hero-visual .campaign-image { object-position: 80% top; }
   .hero-layout::after { background: linear-gradient(0deg, #25271fd9, #25271f55 28%, transparent 55%); }
   .hero-intro { justify-self: center; width: 100%; padding: 2rem 1.5rem 5.5rem; }
   .hero-intro h1 { font-size: clamp(3.7rem, 13vw, 5rem); margin-bottom: .6rem; }
@@ -108,3 +108,27 @@ html[lang="zh-Hant"] .hero-intro > p:not(.campaign-kicker) { font-family: 'Noto 
 #vip-submit { width: 100%; }
 #vip-form :focus-visible { outline: 2px solid #556249; outline-offset: 3px; }
 #vip-status { line-height: 1.5; }
+
+/* Flower Pouchy hero: on wide screens the portrait sits on the left and blends into the sunlit wall. */
+@media (min-width: 701px) {
+  .campaign .hero-layout { background: #d3b9a6; }
+  .hero-visual { right: auto; width: 58%; }
+  .hero-visual .campaign-image { object-position: center top; transform-origin: 50% top; -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent 100%); mask-image: linear-gradient(90deg, #000 86%, transparent 100%); }
+  .hero-layout::after { background: linear-gradient(0deg, #3a2a2033, transparent 20%); }
+  .hero-intro { width: 42%; padding-inline: 2rem 4vw; color: #3a2a20; text-shadow: none; }
+  .scene-footer { left: calc(58% + 2rem); }
+  .scene-footer a, .scene-footer button { color: #3a2a20; }
+  .scene-footer button { border-color: #3a2a2055; background: #fffaf040; }
+  .scene-footer button:hover { background: #fffaf080; }
+}
+
+/* Product photos: lifestyle shots fill the card, and a second photo appears on hover. */
+.product-card .image-wrapper img[src$="terra-mare-laura-hero.jpg"] { object-fit: cover; object-position: 52% center; }
+.image-wrapper.has-second-photo { position: relative; }
+.image-wrapper .second-photo { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .4s ease; }
+.product-card:hover .image-wrapper .second-photo, .product-card:focus-within .image-wrapper .second-photo { opacity: 1; }
+@media (hover: none) { .image-wrapper .second-photo { display: none; } }
+@media (max-width: 700px) {
+  /* Tall enough for the full portrait, so the headline sits below the pouch. */
+  .campaign .hero-layout { min-height: min(150vw, 100svh); }
+}

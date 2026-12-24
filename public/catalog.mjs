@@ -1,5 +1,8 @@
 export const products = [
- {id:'terra',name:'Terra Mare Blue Tote',category:'bags',price:245,image:'/images/terra-mare-blue-tote.png',description:'Denim, rope handles, and an eye for detail.'},
+ {id:'flower-pouchy',name:'Flower Pouchy',category:'bags',price:30,image:'/images/flower-pouchy.png',description:'Handmade floral cotton pouch with loop handle and zip closure.'},
+ {id:'monochrome-drawstring',name:'Monochrome Drawstring Bag',category:'bags',price:135,image:'/images/monochrome-drawstring-bag.jpg',description:'Graphic maze pattern with contrast base and adjustable cinch cords.'},
+ {id:'olive-utility-tote',name:'Olive Utility Pocket Tote',category:'bags',price:165,image:'/images/olive-utility-pocket-tote.jpg',description:'Repurposed olive denim with structured dual front utility pockets.'},
+ {id:'terra',name:'Terra Mare Blue Tote',category:'bags',price:245,image:'/images/terra-mare-laura-hero.jpg',gallery:['/images/terra-mare-laura-hero.jpg','/images/terra-mare-blue-tote.png'],description:'Denim, rope handles, and an eye for detail.'},
  {id:'valencia',name:'Valencia Market Tote',category:'bags',price:225,image:'/images/valencia-bags.png',description:'A choice of indigo, embroidered and graphic designs.'},
  {id:'military',name:'Military Utility Bag',category:'bags',price:150,image:'/images/military-bag.jpg',description:'Soft olive tones. An everyday utility silhouette.'},
  {id:'geometric',name:'Geometric City Bag',category:'bags',price:235,image:'/images/geometric-street.jpg',description:'Graphic attitude for the everyday city carry.'},
@@ -10,6 +13,7 @@ export const products = [
  {id:'jade-whisper',name:'Jade Whisper',category:'jewelry',price:50,image:'/images/jade-whisper.png',description:'White braid, green beads, and a silver-tone floral charm.'},
  {id:'midnight-bloom',name:'Midnight Bloom',category:'jewelry',price:40,image:'/images/midnight-bloom.png',description:'Black braid with a dark faceted floral centerpiece.'},
  {id:'myriad-chain',name:'Myriad Chain',category:'jewelry',price:55,image:'/images/myriad-chain.png',description:'Tricolor braids with a gold-tone chain and bead accents.'},
+ {id:'yin-yang-heart',name:'Yin & Yang Heart Pendant',category:'jewelry',price:75,image:'/images/yin-yang-heart-pendant-worn.jpg',gallery:['/images/yin-yang-heart-pendant-worn.jpg','/images/yin-yang-heart-pendant.jpg'],description:'Knotted cord pendant of infinite time, a symbol of true love commitment.'},
  {id:'jade',name:'Jade Ring Pendant',category:'jewelry',price:125,image:'/images/jade-ring-pendant.png',description:'A green ring pendant on a simple black cord.'},
  {id:'knot',name:'Knot Cord Pendant',category:'jewelry',price:110,image:'/images/knot-cord-pendant.png',description:'A sculptural knot in black and white.'},
  {id:'solar',name:'Solar Braid',category:'jewelry',price:95,image:'/images/solar-braid.png',description:'Braided color with silver details.'},

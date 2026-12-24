@@ -34,15 +34,15 @@ async function createOrder(req: Request) {
 
  const sessionId = req.headers.get('cookie')?.match(BAG_COOKIE)?.[1];
  if (!sessionId) return fail('Your bag is empty.');
- const bag = (await db.select().from(cartItems).where(eq(cartItems.sessionId, sessionId)))
-  .flatMap(row => { const product = products.find(p => p.id === row.productId); return product && row.quantity > 0 ? [{ product, quantity: Math.min(row.quantity, 20) }] : []; });
- if (!bag.length) return fail('Your bag is empty.');
-
  const accessToken = newToken();
  const expiresAt = new Date(Date.now() + shop.paymentWindowHours * 3600_000);
- const subtotalSen = bag.reduce((sum, i) => sum + Math.round(i.product.price * 100) * i.quantity, 0);
-
  const created = await db.transaction(async tx => {
+  // Serialize concurrent checkout submissions and bag changes for this session.
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${sessionId}, 0))`);
+  const bag = (await tx.select().from(cartItems).where(eq(cartItems.sessionId, sessionId)))
+   .flatMap(row => { const product = products.find(p => p.id === row.productId); return product && row.quantity > 0 ? [{ product, quantity: Math.min(row.quantity, 20) }] : []; });
+  if (!bag.length) return null;
+  const subtotalSen = bag.reduce((sum, i) => sum + Math.round(i.product.price * 100) * i.quantity, 0);
   const ids = bag.map(i => i.product.id);
   const locked = await tx.select().from(productStock).where(inArray(productStock.productId, ids)).for('update');
   const [order] = await tx.insert(orders).values({ accessToken, customerName: name, email, phone, address, deliveryMethod, notes, language, subtotalSen, expiresAt }).returning();
@@ -55,9 +55,11 @@ async function createOrder(req: Request) {
   }
   await tx.insert(orderItems).values(lines);
   await tx.delete(cartItems).where(eq(cartItems.sessionId, sessionId));
-  return { order, lines };
+  return { order, lines, subtotalSen };
  });
 
+ if (!created) return fail('Your bag is empty.');
+ const { subtotalSen } = created;
  const number = orderNumber(created.order.id);
  const link = new URL(`/order?o=${accessToken}`, req.url).toString();
  await notify(req, 'new-order', {
@@ -97,9 +99,17 @@ async function uploadProof(req: Request, token: string) {
  if (!PROOF_TYPES.includes(file.type)) return fail('Please upload a JPG, PNG, HEIC or PDF file.', 415);
 
  const blobKey = `order-${order.id}/${randomUUID()}`;
- await getStore({ name: 'payment-proofs', consistency: 'strong' }).set(blobKey, await file.arrayBuffer(), { metadata: { contentType: file.type, orderId: order.id } });
- await db.insert(paymentProofs).values({ orderId: order.id, blobKey, contentType: file.type });
- await db.update(orders).set({ status: 'proof_uploaded' }).where(and(eq(orders.id, order.id), eq(orders.status, 'awaiting_payment')));
+ const accepted = await db.transaction(async tx => {
+  const [current] = await tx.select().from(orders).where(eq(orders.id, order.id)).for('update');
+  if(!current || current.status === 'cancelled' || (current.status === 'awaiting_payment' && current.expiresAt.getTime() <= Date.now())) return false;
+  const [{ count }] = await tx.select({ count: sql<number>`count(*)::int` }).from(paymentProofs).where(eq(paymentProofs.orderId, order.id));
+  if(count >= 6) return false;
+  await getStore({ name: 'payment-proofs', consistency: 'strong' }).set(blobKey, await file.arrayBuffer(), { metadata: { contentType: file.type, orderId: order.id } });
+  await tx.insert(paymentProofs).values({ orderId: order.id, blobKey, contentType: file.type });
+  await tx.update(orders).set({ status: 'proof_uploaded' }).where(and(eq(orders.id, order.id), eq(orders.status, 'awaiting_payment')));
+  return true;
+ });
+ if (!accepted) return fail('This order cannot accept another upload. Please contact us.', 409);
  await notify(req, 'payment-proof', {
   subject: `Payment proof uploaded for ${orderNumber(order.id)}`,
   order: orderNumber(order.id), name: order.customerName, email: order.email, phone: order.phone,

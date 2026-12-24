@@ -1,17 +1,64 @@
 import {t, getLanguage, translatePage} from './i18n.mjs';
 import {shop} from './shop-config.mjs';
 import {products} from './catalog.mjs';
-const money=value=>`RM ${value.toFixed(2)}`;
+import {formatMoney, formatBaseMoney} from './currency.mjs';
+const money=formatMoney;
 const catalog=document.querySelector('#catalog');
+if(!document.querySelector('#product-dialog')){
+ document.body.insertAdjacentHTML('beforeend',`<dialog id="product-dialog" class="storefront-product-dialog" aria-labelledby="product-dialog-title"><button class="product-dialog-close" data-close="product-dialog" aria-label="Close product">&times;</button><div id="product-detail"><figure class="product-detail-image"><img id="product-dialog-image" alt=""><div class="product-dialog-gallery" id="product-dialog-gallery" hidden></div></figure><div class="product-detail-copy"><p class="campaign-kicker eyebrow" id="product-dialog-category"></p><h2 id="product-dialog-title"></h2><p class="product-detail-desc" id="product-dialog-description"></p><strong class="product-detail-price" id="product-dialog-price"></strong><button class="add-btn primary-button" type="button" id="product-dialog-add" data-add=""></button></div></div></dialog>`);
+}
+const productDialog=document.querySelector('#product-dialog');
+const productDialogAdd=document.querySelector('#product-dialog-add');
+productDialog.setAttribute('data-i18n-skip','');
+const categoryLabels={bags:'Bags & totes',charms:'Bag charms',jewelry:'Jewelry'};
+let selectedProduct=null;
 let availability={};
-const buyLabel=id=>availability[id]?t('Add to bag'):t('Pre-order');
+const buyLabel=id=>availability[id]===undefined?t('Add to bag'):availability[id]?t('Add to bag'):t('Pre-order');
 function renderCatalog(){
  catalog.replaceChildren();
  for(const p of products){
  const card=document.createElement('article');card.className='product-card';card.dataset.category=p.category;
- card.innerHTML=`<button type="button" class="image-wrapper product-open" data-detail="${p.id}" aria-label="${t('View {name}',{name:t(p.name)})}"><img src="${p.image}" alt="${t(p.name)}" loading="lazy"></button><div class="product-info"><h3 class="product-title"><button type="button" class="product-title-btn" data-detail="${p.id}">${t(p.name)}</button></h3><p class="product-desc">${t(p.description)}</p><div class="product-buy"><span class="price">${money(p.price)}</span><button class="add-btn" data-add="${p.id}">${buyLabel(p.id)}</button></div></div>`;
+ const image=productDialog
+  ?`<button class="image-wrapper product-image-button" type="button" data-product-view="${p.id}" aria-label="${t('View {name}',{name:t(p.name)})}"><img src="${p.image}" alt="${t(p.name)}" loading="lazy"></button>`
+  :`<div class="image-wrapper${p.gallery?' has-second-photo':''}"><img src="${p.image}" alt="${t(p.name)}" loading="lazy">${p.gallery?`<img class="second-photo" src="${p.gallery[1]}" alt="" loading="lazy">`:''}</div>`;
+ card.innerHTML=`${image}<div class="product-info"><h3 class="product-title"><button type="button" class="product-title-btn" data-product-view="${p.id}">${t(p.name)}</button></h3><p class="product-desc">${t(p.description)}</p><div class="product-buy"><span class="price">${money(p.price)}</span><button class="add-btn" data-add="${p.id}">${buyLabel(p.id)}</button></div></div>`;
  catalog.append(card);
 }
+}
+function openProduct(product){
+ if(!productDialog)return;
+ selectedProduct=product;
+ document.querySelector('#product-dialog-image').src=product.image;
+ updateProductDialog();
+ if(!productDialog.open)productDialog.showModal();
+}
+function updateProductDialog(){
+ if(!selectedProduct||!productDialog)return;
+ const product=selectedProduct;
+ const dialogImage=document.querySelector('#product-dialog-image');
+ dialogImage.alt=t(product.name);
+ const thumbs=document.querySelector('#product-dialog-gallery');
+ if(thumbs){
+  thumbs.replaceChildren();thumbs.hidden=!product.gallery;
+  for(const [index,src] of (product.gallery||[]).entries()){
+   const thumb=document.createElement('button');thumb.type='button';thumb.setAttribute('aria-label',t('Show photo {number}',{number:index+1}));
+   thumb.setAttribute('aria-pressed',String(dialogImage.getAttribute('src')===src));
+   thumb.innerHTML=`<img src="${src}" alt="">`;
+   thumb.addEventListener('click',()=>{dialogImage.src=src;for(const b of thumbs.children)b.setAttribute('aria-pressed',String(b===thumb));});
+   thumbs.append(thumb);
+  }
+ }
+ document.querySelector('#product-dialog-category').textContent=t(categoryLabels[product.category]);
+ document.querySelector('#product-dialog-title').textContent=t(product.name);
+ document.querySelector('#product-dialog-description').textContent=t(product.description);
+ document.querySelector('#product-dialog-price').textContent=money(product.price);
+ productDialogAdd.dataset.add=product.id;
+ productDialogAdd.disabled=false;
+ productDialogAdd.textContent=buyLabel(product.id);
+ let note=document.querySelector('#product-stock-note');
+ if(!note){note=document.createElement('p');note.id='product-stock-note';productDialogAdd.before(note);}
+ note.className='stock-note '+(availability[product.id]?'ready':'preorder');
+ note.textContent=availability[product.id]===undefined?'':availability[product.id]?t('In stock – ready to ship'):t('Pre-order – made for you, ships in about {weeks} weeks',{weeks:shop.preorderWeeks});
 }
 renderCatalog();
 for(const button of document.querySelectorAll('.filter-btn'))button.addEventListener('click',()=>{
@@ -24,7 +71,7 @@ const vipSubmit=document.querySelector("#vip-submit");
 const vipStatus=document.querySelector("#vip-status");
 const bag=document.querySelector('#bag-dialog');const status=document.querySelector('#bag-status');
 function renderBag(data){
- items=data.items;if(data.availability){availability=data.availability;updateBuyButtons();}if(!vipSending&&vipStatus.textContent===t('Add a piece to your bag to join the waiting list.')&&items.length)vipStatus.textContent='';vipSubmit.disabled=busy||vipSending||!items.length;const count=items.reduce((n,p)=>n+p.quantity,0);document.querySelector('#bag-count').textContent=count;const appCount=document.querySelector('#app-bag-count');if(appCount){appCount.textContent=count;appCount.hidden=count===0;}document.querySelector('#bag-total').textContent=money(data.total);
+ items=data.items;if(data.availability){availability=data.availability;updateBuyButtons();}if(!vipSending&&vipStatus.textContent===t('Add a piece to your bag to join the waiting list.')&&items.length)vipStatus.textContent='';vipSubmit.disabled=busy||vipSending||!items.length;const count=items.reduce((n,p)=>n+p.quantity,0);for(const countElement of document.querySelectorAll('#app-bag-count, #bag-count')){countElement.textContent=count;if(countElement.id==='app-bag-count')countElement.hidden=count===0;}document.querySelector('#bag-total').textContent=money(data.total);
  const target=document.querySelector('#bag-items');target.replaceChildren();
  if(!items.length){const empty=document.createElement('p');empty.textContent=t("Your bag is waiting for a little character. Explore the collection to find your piece.");target.append(empty);}
  for(const p of items){const row=document.createElement('div');row.className='bag-row';row.innerHTML=`<img src="${p.image}" alt=""><div><h3>${t(p.name)}</h3><p>${money(p.price)} ${t('each')}</p>${readyNote(p)}<div class="quantity"><button data-quantity="${p.id}" data-value="${p.quantity-1}" aria-label="${t('Decrease {name} quantity',{name:t(p.name)})}">−</button><span>${p.quantity}</span><button data-quantity="${p.id}" data-value="${p.quantity+1}" aria-label="${t('Increase {name} quantity',{name:t(p.name)})}" ${p.quantity>=20?'disabled':''}>+</button><button data-quantity="${p.id}" data-value="0" aria-label="${t('Remove {name}',{name:t(p.name)})}">${t('Remove')}</button></div></div>`;target.append(row);}
@@ -37,12 +84,13 @@ async function changeBag(id,quantity){
  finally{busy=false;vipSubmit.disabled=vipSending||!items.length;renderCheckout();document.querySelectorAll('[data-add]').forEach(b=>b.disabled=false);document.querySelectorAll('[data-quantity]').forEach(b=>b.disabled=Number(b.dataset.value)>20);}
 }
 document.addEventListener('click',async event=>{
- const detail=event.target.closest('[data-detail]');if(detail){openProduct(detail.dataset.detail);return;}
- const add=event.target.closest('[data-add]');if(add){document.querySelector('#product-dialog')?.close();if(busy)return;bag.showModal();try{await loadBag();await changeBag(add.dataset.add,Math.min(20,(items.find(p=>p.id===add.dataset.add)?.quantity||0)+1));}catch{status.textContent=t("We could not open your bag. Please try again.");}}
+ const view=event.target.closest('[data-product-view]');if(view){const product=products.find(item=>item.id===view.dataset.productView);if(product)openProduct(product);}
+ const add=event.target.closest('[data-add]');if(add){if(busy)return;if(productDialog?.open)productDialog.close();bag.showModal();try{await loadBag();await changeBag(add.dataset.add,Math.min(20,(items.find(p=>p.id===add.dataset.add)?.quantity||0)+1));}catch{status.textContent=t("We could not open your bag. Please try again.");}}
  const quantity=event.target.closest('[data-quantity]');if(quantity)await changeBag(quantity.dataset.quantity,Number(quantity.dataset.value));
  const close=event.target.closest('[data-close]');if(close)document.getElementById(close.dataset.close).close();
 });
-document.querySelector('#open-bag').addEventListener('click',()=>{bag.showModal();loadBag().catch(()=>status.textContent=t("We could not load your bag. Please try again."));});
+const bagButton=document.querySelector('#app-bag, #open-bag');
+bagButton.addEventListener('click',()=>{bag.showModal();loadBag().catch(()=>status.textContent=t("We could not load your bag. Please try again."));});
 for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
 loadBag().catch(()=>{});
 const chat=document.querySelector('#chat-dialog');document.querySelector('#open-chat').addEventListener('click',()=>chat.showModal());
@@ -58,11 +106,18 @@ document.querySelector('#chat-form').addEventListener('submit',async event=>{
 
 window.addEventListener('languagechange',()=>{
  renderCatalog();
- if(productDialog.open)openProduct(productDialog.dataset.product);
- const filter=document.querySelector('.filter-btn.active').dataset.filter;
+ const filter=document.querySelector('.filter-btn.active')?.dataset.filter||'all';
  document.querySelectorAll('.product-card').forEach(card=>card.classList.toggle('hidden',filter!=='all'&&filter!==card.dataset.category));
  renderBag({items,total:items.reduce((sum,p)=>sum+p.price*p.quantity,0)});
+ updateProductDialog();
  status.textContent='';
+});
+window.addEventListener('currencychange',()=>{
+ renderCatalog();
+ const filter=document.querySelector('.filter-btn.active')?.dataset.filter||'all';
+ document.querySelectorAll('.product-card').forEach(card=>card.classList.toggle('hidden',filter!=='all'&&filter!==card.dataset.category));
+ renderBag({items,total:items.reduce((sum,p)=>sum+p.price*p.quantity,0)});
+ updateProductDialog();
 });
 
 vipForm.addEventListener('submit',async event=>{
@@ -71,9 +126,9 @@ vipForm.addEventListener('submit',async event=>{
  if(!items.length){vipStatus.textContent=t('Add a piece to your bag to join the waiting list.');return;}
  if(!vipForm.reportValidity())return;
  vipSending=true;vipSubmit.disabled=true;
- const snapshot=items.map(p=>`${p.name} [${p.id}] × ${p.quantity} — ${money(p.price)} each — ${money(p.price*p.quantity)}`).join('\n');
+ const snapshot=items.map(p=>`${p.name} [${p.id}] × ${p.quantity} — ${formatBaseMoney(p.price)} each — ${formatBaseMoney(p.price*p.quantity)}`).join('\n');
  vipForm.elements.selection.value=snapshot;
- vipForm.elements.subtotal.value=money(items.reduce((sum,p)=>sum+p.price*p.quantity,0));
+ vipForm.elements.subtotal.value=formatBaseMoney(items.reduce((sum,p)=>sum+p.price*p.quantity,0));
  vipForm.elements.language.value=getLanguage();
  const body=new URLSearchParams(new FormData(vipForm)).toString();
  vipStatus.textContent=t('Sending your request…');
@@ -88,23 +143,12 @@ vipForm.addEventListener('submit',async event=>{
 });
 
 // ---- Ready-to-ship vs pre-order ----
-function updateBuyButtons(){document.querySelectorAll('[data-add]').forEach(b=>{b.textContent=buyLabel(b.dataset.add);});}
+function updateBuyButtons(){document.querySelectorAll('[data-add]').forEach(b=>{if(b.dataset.add)b.textContent=buyLabel(b.dataset.add);});updateProductDialog();}
 function readyNote(p){
  const ready=Math.min(p.ready??0,p.quantity),pre=p.quantity-ready;
  if(!pre)return `<p class="stock-note ready">${t('Ready to ship')}</p>`;
  const text=ready?t('{ready} ready to ship · {pre} pre-order',{ready,pre}):t('Pre-order');
  return `<p class="stock-note preorder">${text} – ${t('made for you, ships in about {weeks} weeks',{weeks:shop.preorderWeeks})}</p>`;
-}
-
-// ---- Enlarged product view ----
-document.body.insertAdjacentHTML('beforeend',`<dialog id="product-dialog" aria-labelledby="product-dialog-title"><button class="product-dialog-close" data-close="product-dialog" aria-label="Close product">&times;</button><div id="product-detail" data-i18n-skip></div></dialog>`);
-const productDialog=document.querySelector('#product-dialog');
-function openProduct(id){
- const p=products.find(x=>x.id===id);if(!p)return;
- productDialog.dataset.product=id;
- const inStock=availability[id];
- document.querySelector('#product-detail').innerHTML=`<figure class="product-detail-image"><img src="${p.image}" alt="${t(p.name)}"></figure><div class="product-detail-copy"><p class="campaign-kicker eyebrow">${t({bags:'Bags & Totes',charms:'Bag Charms',jewelry:'Jewelry'}[p.category])}</p><h2 id="product-dialog-title">${t(p.name)}</h2><p class="product-detail-price">${money(p.price)}</p><p class="product-detail-desc">${t(p.description)}</p><p class="stock-note ${inStock?'ready':'preorder'}">${inStock?t('In stock – ready to ship'):t('Pre-order – made for you, ships in about {weeks} weeks',{weeks:shop.preorderWeeks})}</p><button class="add-btn primary-button" data-add="${p.id}">${buyLabel(p.id)}</button><p class="small-note">${t('Pay by DuitNow QR, Touch ’n Go, bank transfer or Wise.')}</p></div>`;
- if(!productDialog.open)productDialog.showModal();
 }
 
 // ---- Checkout ----
@@ -138,7 +182,7 @@ let placing=false;
 function renderCheckout(){
  const total=items.reduce((sum,p)=>sum+p.price*p.quantity,0);
  document.querySelector('#checkout').hidden=!items.length;
- document.querySelector('#checkout-total').textContent=money(total);
+ document.querySelector('#checkout-total').textContent=formatBaseMoney(total);
  checkoutSubmit.disabled=placing||busy||!items.length;
  const recent=savedOrders(),box=document.querySelector('#recent-orders');box.replaceChildren();
  if(recent.length){const p=document.createElement('p');p.className='small-note';p.textContent=t('Your recent orders:')+' ';for(const o of recent){const a=document.createElement('a');a.href=`/order?o=${encodeURIComponent(o.token)}`;a.textContent=o.number;p.append(a,' ');}box.append(p);}
