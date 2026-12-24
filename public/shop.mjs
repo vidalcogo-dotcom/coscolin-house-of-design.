@@ -1,12 +1,19 @@
-import {t, getLanguage} from './i18n.mjs';
+import {t, getLanguage, translatePage} from './i18n.mjs';
+import {shop} from './shop-config.mjs';
 import {products} from './catalog.mjs';
 import {formatMoney, formatBaseMoney} from './currency.mjs';
 const money=formatMoney;
 const catalog=document.querySelector('#catalog');
+if(!document.querySelector('#product-dialog')){
+ document.body.insertAdjacentHTML('beforeend',`<dialog id="product-dialog" class="storefront-product-dialog" aria-labelledby="product-dialog-title"><button class="product-dialog-close" data-close="product-dialog" aria-label="Close product">&times;</button><div id="product-detail"><figure class="product-detail-image"><img id="product-dialog-image" alt=""><div class="product-dialog-gallery" id="product-dialog-gallery" hidden></div></figure><div class="product-detail-copy"><p class="campaign-kicker eyebrow" id="product-dialog-category"></p><h2 id="product-dialog-title"></h2><p class="product-detail-desc" id="product-dialog-description"></p><strong class="product-detail-price" id="product-dialog-price"></strong><button class="add-btn primary-button" type="button" id="product-dialog-add" data-add=""></button></div></div></dialog>`);
+}
 const productDialog=document.querySelector('#product-dialog');
 const productDialogAdd=document.querySelector('#product-dialog-add');
+productDialog.setAttribute('data-i18n-skip','');
 const categoryLabels={bags:'Bags & totes',charms:'Bag charms',jewelry:'Jewelry'};
 let selectedProduct=null;
+let availability={};
+const buyLabel=id=>availability[id]===undefined?t('Add to bag'):availability[id]?t('Add to bag'):t('Pre-order');
 function renderCatalog(){
  catalog.replaceChildren();
  for(const p of products){
@@ -14,7 +21,7 @@ function renderCatalog(){
  const image=productDialog
   ?`<button class="image-wrapper product-image-button" type="button" data-product-view="${p.id}" aria-label="${t('View {name}',{name:t(p.name)})}"><img src="${p.image}" alt="${t(p.name)}" loading="lazy"></button>`
   :`<div class="image-wrapper${p.gallery?' has-second-photo':''}"><img src="${p.image}" alt="${t(p.name)}" loading="lazy">${p.gallery?`<img class="second-photo" src="${p.gallery[1]}" alt="" loading="lazy">`:''}</div>`;
- card.innerHTML=`${image}<div class="product-info"><h3 class="product-title">${t(p.name)}</h3><p class="product-desc">${t(p.description)}</p><div class="product-buy"><span class="price">${money(p.price)}</span><button class="add-btn" data-add="${p.id}">${t('Add to bag')}</button></div></div>`;
+ card.innerHTML=`${image}<div class="product-info"><h3 class="product-title"><button type="button" class="product-title-btn" data-product-view="${p.id}">${t(p.name)}</button></h3><p class="product-desc">${t(p.description)}</p><div class="product-buy"><span class="price">${money(p.price)}</span><button class="add-btn" data-add="${p.id}">${buyLabel(p.id)}</button></div></div>`;
  catalog.append(card);
 }
 }
@@ -23,7 +30,7 @@ function openProduct(product){
  selectedProduct=product;
  document.querySelector('#product-dialog-image').src=product.image;
  updateProductDialog();
- productDialog.showModal();
+ if(!productDialog.open)productDialog.showModal();
 }
 function updateProductDialog(){
  if(!selectedProduct||!productDialog)return;
@@ -46,6 +53,12 @@ function updateProductDialog(){
  document.querySelector('#product-dialog-description').textContent=t(product.description);
  document.querySelector('#product-dialog-price').textContent=money(product.price);
  productDialogAdd.dataset.add=product.id;
+ productDialogAdd.disabled=false;
+ productDialogAdd.textContent=buyLabel(product.id);
+ let note=document.querySelector('#product-stock-note');
+ if(!note){note=document.createElement('p');note.id='product-stock-note';productDialogAdd.before(note);}
+ note.className='stock-note '+(availability[product.id]?'ready':'preorder');
+ note.textContent=availability[product.id]===undefined?'':availability[product.id]?t('In stock – ready to ship'):t('Pre-order – made for you, ships in about {weeks} weeks',{weeks:shop.preorderWeeks});
 }
 renderCatalog();
 for(const button of document.querySelectorAll('.filter-btn'))button.addEventListener('click',()=>{
@@ -58,17 +71,17 @@ const vipSubmit=document.querySelector("#vip-submit");
 const vipStatus=document.querySelector("#vip-status");
 const bag=document.querySelector('#bag-dialog');const status=document.querySelector('#bag-status');
 function renderBag(data){
- items=data.items;if(!vipSending&&vipStatus.textContent===t('Add a piece to your bag to join the waiting list.')&&items.length)vipStatus.textContent='';vipSubmit.disabled=busy||vipSending||!items.length;const count=items.reduce((n,p)=>n+p.quantity,0);for(const countElement of document.querySelectorAll('#app-bag-count, #bag-count')){countElement.textContent=count;if(countElement.id==='app-bag-count')countElement.hidden=count===0;}document.querySelector('#bag-total').textContent=money(data.total);
+ items=data.items;if(data.availability){availability=data.availability;updateBuyButtons();}if(!vipSending&&vipStatus.textContent===t('Add a piece to your bag to join the waiting list.')&&items.length)vipStatus.textContent='';vipSubmit.disabled=busy||vipSending||!items.length;const count=items.reduce((n,p)=>n+p.quantity,0);for(const countElement of document.querySelectorAll('#app-bag-count, #bag-count')){countElement.textContent=count;if(countElement.id==='app-bag-count')countElement.hidden=count===0;}document.querySelector('#bag-total').textContent=money(data.total);
  const target=document.querySelector('#bag-items');target.replaceChildren();
  if(!items.length){const empty=document.createElement('p');empty.textContent=t("Your bag is waiting for a little character. Explore the collection to find your piece.");target.append(empty);}
- for(const p of items){const row=document.createElement('div');row.className='bag-row';row.innerHTML=`<img src="${p.image}" alt=""><div><h3>${t(p.name)}</h3><p>${money(p.price)} ${t('each')}</p><div class="quantity"><button data-quantity="${p.id}" data-value="${p.quantity-1}" aria-label="${t('Decrease {name} quantity',{name:t(p.name)})}">−</button><span>${p.quantity}</span><button data-quantity="${p.id}" data-value="${p.quantity+1}" aria-label="${t('Increase {name} quantity',{name:t(p.name)})}" ${p.quantity>=20?'disabled':''}>+</button><button data-quantity="${p.id}" data-value="0" aria-label="${t('Remove {name}',{name:t(p.name)})}">${t('Remove')}</button></div></div>`;target.append(row);}
+ for(const p of items){const row=document.createElement('div');row.className='bag-row';row.innerHTML=`<img src="${p.image}" alt=""><div><h3>${t(p.name)}</h3><p>${money(p.price)} ${t('each')}</p>${readyNote(p)}<div class="quantity"><button data-quantity="${p.id}" data-value="${p.quantity-1}" aria-label="${t('Decrease {name} quantity',{name:t(p.name)})}">−</button><span>${p.quantity}</span><button data-quantity="${p.id}" data-value="${p.quantity+1}" aria-label="${t('Increase {name} quantity',{name:t(p.name)})}" ${p.quantity>=20?'disabled':''}>+</button><button data-quantity="${p.id}" data-value="0" aria-label="${t('Remove {name}',{name:t(p.name)})}">${t('Remove')}</button></div></div>`;target.append(row);}
 }
 async function loadBag(){const response=await fetch('/api/bag');const data=await response.json();if(!response.ok)throw new Error(data.error);renderBag(data);}
 async function changeBag(id,quantity){
  if(busy||vipSending)return;busy=true;vipSubmit.disabled=true;status.textContent=t("Saving your bag…");document.querySelectorAll('[data-add],[data-quantity]').forEach(b=>b.disabled=true);
  try{const response=await fetch('/api/bag',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({productId:id,quantity})});const data=await response.json();if(!response.ok)throw new Error(data.error);renderBag(data);status.textContent=t("Your bag is saved.");}
  catch{status.textContent=t("We could not save your bag. Please try again.");}
- finally{busy=false;vipSubmit.disabled=vipSending||!items.length;document.querySelectorAll('[data-add]').forEach(b=>b.disabled=false);document.querySelectorAll('[data-quantity]').forEach(b=>b.disabled=Number(b.dataset.value)>20);}
+ finally{busy=false;vipSubmit.disabled=vipSending||!items.length;renderCheckout();document.querySelectorAll('[data-add]').forEach(b=>b.disabled=false);document.querySelectorAll('[data-quantity]').forEach(b=>b.disabled=Number(b.dataset.value)>20);}
 }
 document.addEventListener('click',async event=>{
  const view=event.target.closest('[data-product-view]');if(view){const product=products.find(item=>item.id===view.dataset.productView);if(product)openProduct(product);}
@@ -93,7 +106,7 @@ document.querySelector('#chat-form').addEventListener('submit',async event=>{
 
 window.addEventListener('languagechange',()=>{
  renderCatalog();
- const filter=document.querySelector('.filter-btn.active').dataset.filter;
+ const filter=document.querySelector('.filter-btn.active')?.dataset.filter||'all';
  document.querySelectorAll('.product-card').forEach(card=>card.classList.toggle('hidden',filter!=='all'&&filter!==card.dataset.category));
  renderBag({items,total:items.reduce((sum,p)=>sum+p.price*p.quantity,0)});
  updateProductDialog();
@@ -101,6 +114,8 @@ window.addEventListener('languagechange',()=>{
 });
 window.addEventListener('currencychange',()=>{
  renderCatalog();
+ const filter=document.querySelector('.filter-btn.active')?.dataset.filter||'all';
+ document.querySelectorAll('.product-card').forEach(card=>card.classList.toggle('hidden',filter!=='all'&&filter!==card.dataset.category));
  renderBag({items,total:items.reduce((sum,p)=>sum+p.price*p.quantity,0)});
  updateProductDialog();
 });
@@ -125,4 +140,69 @@ vipForm.addEventListener('submit',async event=>{
  }catch{
   vipStatus.textContent=t('Your request could not be sent. Please try again, or email vidalcogo@gmail.com.');
  }finally{vipSending=false;vipSubmit.disabled=busy||!items.length;}
+});
+
+// ---- Ready-to-ship vs pre-order ----
+function updateBuyButtons(){document.querySelectorAll('[data-add]').forEach(b=>{if(b.dataset.add)b.textContent=buyLabel(b.dataset.add);});updateProductDialog();}
+function readyNote(p){
+ const ready=Math.min(p.ready??0,p.quantity),pre=p.quantity-ready;
+ if(!pre)return `<p class="stock-note ready">${t('Ready to ship')}</p>`;
+ const text=ready?t('{ready} ready to ship · {pre} pre-order',{ready,pre}):t('Pre-order');
+ return `<p class="stock-note preorder">${text} – ${t('made for you, ships in about {weeks} weeks',{weeks:shop.preorderWeeks})}</p>`;
+}
+
+// ---- Checkout ----
+const ordersKey='coscolin-orders';
+const savedOrders=()=>{try{return JSON.parse(localStorage.getItem(ordersKey)||'[]').filter(o=>o&&typeof o.token==='string'&&typeof o.number==='string').slice(0,5);}catch{return [];}};
+const vipSection=document.querySelector('.vip-waitlist');
+document.querySelector('.bag-total').insertAdjacentHTML('afterend',`<section class="checkout" id="checkout" aria-labelledby="checkout-title">
+ <h2 id="checkout-title">Checkout</h2>
+ <p class="small-note">Place your order, then pay within 24 hours by DuitNow QR, Touch ’n Go, bank transfer or Wise. Your order page shows all payment details.</p>
+ <form id="checkout-form" novalidate>
+  <label for="co-name">Full name</label><input id="co-name" name="name" autocomplete="name" maxlength="120" required>
+  <label for="co-email">Email address</label><input id="co-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+  <label for="co-phone">WhatsApp number</label><input id="co-phone" name="phone" type="tel" autocomplete="tel" maxlength="25" placeholder="+60 12 345 6789" required>
+  <fieldset class="delivery-options"><legend>Delivery</legend>
+   <label class="delivery-choice"><input type="radio" name="deliveryMethod" value="malaysia" checked><span><strong>Malaysia – Lalamove or Grab delivery</strong><small>Delivery fee depends on distance. Vidal confirms it by WhatsApp.</small></span></label>
+   <label class="delivery-choice"><input type="radio" name="deliveryMethod" value="overseas"><span><strong>Overseas shipping</strong><small>International shipping from RM 20. Exact quote by WhatsApp.</small></span></label>
+  </fieldset>
+  <label for="co-address">Delivery address (including postcode and country)</label><textarea id="co-address" name="address" rows="3" autocomplete="street-address" maxlength="1000" required></textarea>
+  <label for="co-notes">Notes (optional)</label><textarea id="co-notes" name="notes" rows="2" maxlength="2000"></textarea>
+  <div class="checkout-summary"><span>Pay now (items)</span><strong id="checkout-total">RM 0.00</strong></div>
+  <p class="small-note">The delivery fee is paid separately once Vidal confirms it.</p>
+  <label class="vip-consent"><input type="checkbox" name="agree" required><span>I will pay within 24 hours. Unpaid orders are cancelled automatically. Pre-order pieces ship when ready.</span></label>
+  <button class="add-btn primary-button" id="checkout-submit" type="submit" disabled>Place order</button>
+  <p class="small-note" id="checkout-status" role="status" aria-live="polite" data-i18n-skip></p>
+ </form>
+</section><div id="recent-orders" data-i18n-skip></div>`);
+if(vipSection){const details=document.createElement('details');details.className='vip-details';details.innerHTML='<summary>Not ready to buy? Join the VIP waiting list</summary>';vipSection.replaceWith(details);details.append(vipSection);}
+translatePage();
+const checkoutForm=document.querySelector('#checkout-form'),checkoutSubmit=document.querySelector('#checkout-submit'),checkoutStatus=document.querySelector('#checkout-status');
+let placing=false;
+function renderCheckout(){
+ const total=items.reduce((sum,p)=>sum+p.price*p.quantity,0);
+ document.querySelector('#checkout').hidden=!items.length;
+ document.querySelector('#checkout-total').textContent=formatBaseMoney(total);
+ checkoutSubmit.disabled=placing||busy||!items.length;
+ const recent=savedOrders(),box=document.querySelector('#recent-orders');box.replaceChildren();
+ if(recent.length){const p=document.createElement('p');p.className='small-note';p.textContent=t('Your recent orders:')+' ';for(const o of recent){const a=document.createElement('a');a.href=`/order?o=${encodeURIComponent(o.token)}`;a.textContent=o.number;p.append(a,' ');}box.append(p);}
+}
+// Re-render the checkout whenever the bag changes.
+new MutationObserver(renderCheckout).observe(document.querySelector('#bag-items'),{childList:true,subtree:true});
+window.addEventListener('languagechange',renderCheckout);
+renderCheckout();
+checkoutForm.addEventListener('submit',async event=>{
+ event.preventDefault();
+ if(placing||busy||!items.length)return;
+ if(!checkoutForm.reportValidity())return;
+ const data=Object.fromEntries(new FormData(checkoutForm));
+ placing=true;checkoutSubmit.disabled=true;checkoutStatus.textContent=t('Placing your order…');
+ try{
+  const response=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,agree:!!data.agree,language:getLanguage()})});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||'');
+  try{localStorage.setItem(ordersKey,JSON.stringify([{number:result.number,token:result.token},...savedOrders()].slice(0,5)));}catch{}
+  checkoutStatus.textContent=t('Order {number} placed. Opening your payment page…',{number:result.number});
+  location.href=`/order?o=${encodeURIComponent(result.token)}`;
+ }catch(error){checkoutStatus.textContent=error.message?t(error.message):t('Your order could not be placed. Please try again.');placing=false;renderCheckout();}
 });
