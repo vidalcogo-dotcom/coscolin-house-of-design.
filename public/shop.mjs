@@ -1,6 +1,7 @@
 import {t, getLanguage, translatePage} from './i18n.mjs';
 import {shop} from './shop-config.mjs';
-import {products} from './catalog.mjs';
+import {products as purchasableProducts, campaignProducts} from './catalog.mjs';
+const products=[...purchasableProducts,...campaignProducts];
 import {formatMoney, formatBaseMoney} from './currency.mjs';
 const money=formatMoney;
 const catalog=document.querySelector('#catalog');
@@ -10,7 +11,8 @@ if(!document.querySelector('#product-dialog')){
 const productDialog=document.querySelector('#product-dialog');
 const productDialogAdd=document.querySelector('#product-dialog-add');
 productDialog.setAttribute('data-i18n-skip','');
-const categoryLabels={bags:'Bags & totes',charms:'Bag charms',jewelry:'Jewelry'};
+const categoryLabels={bags:'Bags & totes',charms:'Charms & Keychains',jewelry:'Jewelry',pouches:'Pouches',necklaces:'Necklaces',bracelets:'Bracelets',christmas:'Christmas Decorations'};
+const matchesCategory=(filter,category)=>filter==='all'||filter===category||(filter==='jewelry'&&['necklaces','bracelets'].includes(category));
 let selectedProduct=null;
 let availability={};
 const buyLabel=id=>availability[id]===undefined?t('Add to bag'):availability[id]?t('Add to bag'):t('Pre-order');
@@ -21,7 +23,7 @@ function renderCatalog(){
  const image=productDialog
   ?`<button class="image-wrapper product-image-button" type="button" data-product-view="${p.id}" aria-label="${t('View {name}',{name:t(p.name)})}"><img src="${p.image}" alt="${t(p.name)}" loading="lazy"></button>`
   :`<div class="image-wrapper${p.gallery?' has-second-photo':''}"><img src="${p.image}" alt="${t(p.name)}" loading="lazy">${p.gallery?`<img class="second-photo" src="${p.gallery[1]}" alt="" loading="lazy">`:''}</div>`;
- card.innerHTML=`${image}<div class="product-info"><h3 class="product-title"><button type="button" class="product-title-btn" data-product-view="${p.id}">${t(p.name)}</button></h3><p class="product-desc">${t(p.description)}</p><div class="product-buy"><span class="price">${money(p.price)}</span><button class="add-btn" data-add="${p.id}">${buyLabel(p.id)}</button></div></div>`;
+ card.innerHTML=`${image}<div class="product-info"><h3 class="product-title"><button type="button" class="product-title-btn" data-product-view="${p.id}">${t(p.name)}</button></h3><p class="product-desc">${t(p.description)}</p><div class="product-buy"><span class="price">${p.catalogOnly?t("Price on request"):money(p.price)}</span>${p.catalogOnly?`<button class="add-btn" type="button" data-product-view="${p.id}">${t("View photos")}</button>`:`<button class="add-btn" data-add="${p.id}">${buyLabel(p.id)}</button>`}</div></div>`;
  catalog.append(card);
 }
 }
@@ -51,10 +53,11 @@ function updateProductDialog(){
  document.querySelector('#product-dialog-category').textContent=t(categoryLabels[product.category]);
  document.querySelector('#product-dialog-title').textContent=t(product.name);
  document.querySelector('#product-dialog-description').textContent=t(product.description);
- document.querySelector('#product-dialog-price').textContent=money(product.price);
- productDialogAdd.dataset.add=product.id;
- productDialogAdd.disabled=false;
- productDialogAdd.textContent=buyLabel(product.id);
+ document.querySelector('#product-dialog-price').textContent=product.catalogOnly?t('Price on request'):money(product.price);
+ productDialogAdd.style.display=product.catalogOnly?'none':'';
+ if(product.catalogOnly){productDialogAdd.removeAttribute('data-add');}else{productDialogAdd.dataset.add=product.id;}
+ productDialogAdd.disabled=!!product.catalogOnly;
+ productDialogAdd.textContent=product.catalogOnly?'':buyLabel(product.id);
  let note=document.querySelector('#product-stock-note');
  if(!note){note=document.createElement('p');note.id='product-stock-note';productDialogAdd.before(note);}
  note.className='stock-note '+(availability[product.id]?'ready':'preorder');
@@ -63,7 +66,7 @@ function updateProductDialog(){
 renderCatalog();
 for(const button of document.querySelectorAll('.filter-btn'))button.addEventListener('click',()=>{
  document.querySelectorAll('.filter-btn').forEach(b=>{const active=b===button;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
- document.querySelectorAll('.product-card').forEach(card=>card.classList.toggle('hidden',button.dataset.filter!=='all'&&button.dataset.filter!==card.dataset.category));
+ document.querySelectorAll('.product-card').forEach(card=>card.classList.toggle('hidden',!matchesCategory(button.dataset.filter,card.dataset.category)));
 });
 let items=[];let busy=false;let vipSending=false;
 const vipForm=document.querySelector("#vip-form");
@@ -85,7 +88,7 @@ async function changeBag(id,quantity){
 }
 document.addEventListener('click',async event=>{
  const view=event.target.closest('[data-product-view]');if(view){const product=products.find(item=>item.id===view.dataset.productView);if(product)openProduct(product);}
- const add=event.target.closest('[data-add]');if(add){if(busy)return;if(productDialog?.open)productDialog.close();bag.showModal();try{await loadBag();await changeBag(add.dataset.add,Math.min(20,(items.find(p=>p.id===add.dataset.add)?.quantity||0)+1));}catch{status.textContent=t("We could not open your bag. Please try again.");}}
+ const add=event.target.closest('[data-add]');if(add){if(busy||!purchasableProducts.some(p=>p.id===add.dataset.add))return;if(productDialog?.open)productDialog.close();bag.showModal();try{await loadBag();await changeBag(add.dataset.add,Math.min(20,(items.find(p=>p.id===add.dataset.add)?.quantity||0)+1));}catch{status.textContent=t("We could not open your bag. Please try again.");}}
  const quantity=event.target.closest('[data-quantity]');if(quantity)await changeBag(quantity.dataset.quantity,Number(quantity.dataset.value));
  const close=event.target.closest('[data-close]');if(close)document.getElementById(close.dataset.close).close();
 });
@@ -107,7 +110,7 @@ document.querySelector('#chat-form').addEventListener('submit',async event=>{
 window.addEventListener('languagechange',()=>{
  renderCatalog();
  const filter=document.querySelector('.filter-btn.active')?.dataset.filter||'all';
- document.querySelectorAll('.product-card').forEach(card=>card.classList.toggle('hidden',filter!=='all'&&filter!==card.dataset.category));
+ document.querySelectorAll('.product-card').forEach(card=>card.classList.toggle('hidden',!matchesCategory(filter,card.dataset.category)));
  renderBag({items,total:items.reduce((sum,p)=>sum+p.price*p.quantity,0)});
  updateProductDialog();
  status.textContent='';
@@ -115,7 +118,7 @@ window.addEventListener('languagechange',()=>{
 window.addEventListener('currencychange',()=>{
  renderCatalog();
  const filter=document.querySelector('.filter-btn.active')?.dataset.filter||'all';
- document.querySelectorAll('.product-card').forEach(card=>card.classList.toggle('hidden',filter!=='all'&&filter!==card.dataset.category));
+ document.querySelectorAll('.product-card').forEach(card=>card.classList.toggle('hidden',!matchesCategory(filter,card.dataset.category)));
  renderBag({items,total:items.reduce((sum,p)=>sum+p.price*p.quantity,0)});
  updateProductDialog();
 });
