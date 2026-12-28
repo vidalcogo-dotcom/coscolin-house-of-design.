@@ -23,7 +23,7 @@ function renderCatalog(){
  const image=productDialog
   ?`<button class="image-wrapper product-image-button" type="button" data-product-view="${p.id}" aria-label="${t('View {name}',{name:t(p.name)})}"><img src="${p.image}" alt="${t(p.name)}" loading="lazy"></button>`
   :`<div class="image-wrapper${p.gallery?' has-second-photo':''}"><img src="${p.image}" alt="${t(p.name)}" loading="lazy">${p.gallery?`<img class="second-photo" src="${p.gallery[1]}" alt="" loading="lazy">`:''}</div>`;
- card.innerHTML=`${image}<div class="product-info"><h3 class="product-title"><button type="button" class="product-title-btn" data-product-view="${p.id}">${t(p.name)}</button></h3><p class="product-desc">${t(p.description)}</p><div class="product-buy"><span class="price">${p.catalogOnly?t("Price on request"):money(p.price)}</span>${p.catalogOnly?`<button class="add-btn" type="button" data-product-view="${p.id}">${t("View photos")}</button>`:`<button class="add-btn" data-add="${p.id}">${buyLabel(p.id)}</button>`}</div></div>`;
+ card.innerHTML=`${image}<div class="product-info"><h3 class="product-title"><button type="button" class="product-title-btn" data-product-view="${p.id}">${t(p.name)}</button></h3>${p.code?`<p class="product-code">${p.code}</p>`:""}<p class="product-desc">${t(p.description)}</p><div class="product-buy"><span class="price">${p.catalogOnly?t("Price on request"):money(p.price)}</span>${p.catalogOnly?`<button class="add-btn" type="button" data-product-view="${p.id}">${t("View photos")}</button>`:`<button class="add-btn" data-add="${p.id}">${buyLabel(p.id)}</button>`}</div></div>`;
  catalog.append(card);
 }
 }
@@ -41,7 +41,7 @@ function updateProductDialog(){
  dialogImage.alt=t(product.name);
  const thumbs=document.querySelector('#product-dialog-gallery');
  if(thumbs){
-  thumbs.replaceChildren();thumbs.hidden=!product.gallery;
+  thumbs.replaceChildren();thumbs.hidden=!product.gallery||product.gallery.length<2;
   for(const [index,src] of (product.gallery||[]).entries()){
    const thumb=document.createElement('button');thumb.type='button';thumb.setAttribute('aria-label',t('Show photo {number}',{number:index+1}));
    thumb.setAttribute('aria-pressed',String(dialogImage.getAttribute('src')===src));
@@ -50,7 +50,7 @@ function updateProductDialog(){
    thumbs.append(thumb);
   }
  }
- document.querySelector('#product-dialog-category').textContent=t(categoryLabels[product.category]);
+ document.querySelector('#product-dialog-category').textContent=[t(categoryLabels[product.category]),product.code].filter(Boolean).join(' · ');
  document.querySelector('#product-dialog-title').textContent=t(product.name);
  document.querySelector('#product-dialog-description').textContent=t(product.description);
  document.querySelector('#product-dialog-price').textContent=product.catalogOnly?t('Price on request'):money(product.price);
