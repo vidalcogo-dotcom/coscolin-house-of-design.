@@ -39,3 +39,10 @@ dialog#product-dialog.storefront-product-dialog{inset:0;margin:auto;width:min(10
 .storefront-product-dialog .product-dialog-gallery button{width:64px;height:64px;overflow:hidden;border:2px solid transparent;padding:0;background:transparent;cursor:pointer}
 .storefront-product-dialog .product-dialog-gallery button[aria-pressed="true"]{border-color:currentColor}
 .storefront-product-dialog .product-dialog-gallery img{width:100%;height:100%;object-fit:cover}
+
+/* Gallery presentation: recovered studio titles are hidden without changing the jewellery. */
+.photo-crop-label{clip-path:inset(11% 0 0 0)}
+.storefront-product-dialog .product-dialog-gallery img.photo-crop-label{object-fit:contain}
+.christmas-gift-feature{max-width:880px;margin:0 auto 2rem}
+.christmas-gift-feature[hidden]{display:none!important}
+.christmas-gift-feature img{display:block;width:100%;height:auto;max-height:640px;object-fit:contain}

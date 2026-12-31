@@ -90,7 +90,7 @@ async function stock(req: Request) {
   });
  }
  const map = await stockMap();
- return Response.json({ stock: products.map(p => ({ id: p.id, name: p.name, image: p.image, price: p.price, stock: map.get(p.id) ?? 0 })) }, { headers });
+ return Response.json({ stock: products.map(p => ({ id: p.id, name: p.legacyHidden ? p.name+' (legacy — merged into '+p.mergedInto+')' : p.name, image: p.image, price: p.price, stock: map.get(p.id) ?? 0 })) }, { headers });
 }
 
 export default async (req: Request, context: Context) => {

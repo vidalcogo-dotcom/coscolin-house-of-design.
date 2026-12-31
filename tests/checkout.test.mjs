@@ -37,6 +37,7 @@ test('real bag, orders and admin handlers against isolated database and identity
  assert.equal((await admin(req('/api/admin/stock','POST',{stock:{[product.id]:1}}),{})).status,200);
  const init=await bag(req('/api/bag'));const cookie=init.headers.get('set-cookie').split(';')[0];assert.ok(cookie);
  assert.equal((await bag(req('/api/bag','POST',{productId:proposed.id,quantity:1},cookie))).status,400);
+ const hidden=products.find(p=>p.legacyHidden);if(hidden)assert.equal((await bag(req('/api/bag','POST',{productId:hidden.id,quantity:1},cookie))).status,400);
  assert.equal((await bag(req('/api/bag','POST',{productId:product.id,quantity:2},cookie,'https://evil.test'))).status,403);
  const bagResult=await bag(req('/api/bag','POST',{productId:product.id,quantity:2},cookie));assert.equal(bagResult.status,200);
  assert.equal((await bagResult.json()).total,product.price*2);
