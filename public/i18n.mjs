@@ -198,7 +198,7 @@ const spanish = {
   "Filter collections": "Filtrar colecciones",
   "All Items": "Todos los artículos",
   "Bags & Totes": "Bolsos y totes",
-  "Bag Charms": "Colgantes para bolsos",
+  "Bag Charms": "Amuletos / Llaveros",
   "Jewelry": "Joyería",
   "Bag charms from RM 48 · Jewelry from RM 35 · Bags up to RM 245": "Colgantes desde RM 48 · Joyería desde RM 35 · Bolsos hasta RM 245",
   "Coscolin catalog": "Catálogo de Coscolin",
@@ -289,7 +289,7 @@ const spanish = {
   "Made for your day": "Hecho para tu día",
   "Browse by collection": "Explora por colección",
   "Bags & totes": "Bolsos y totes",
-  "Bag charms": "Colgantes para bolsos",
+  "Bag charms": "Amuletos / Llaveros",
   "Visit the Coscolin website": "Visita la web de Coscolin",
   "Open the app": "Abrir la app",
   "Open the Coscolin app": "Abrir la app de Coscolin",
@@ -310,8 +310,8 @@ const spanish = {
   "Knotted cord pendant of infinite time, a symbol of true love commitment.": "Colgante de nudos del tiempo infinito, símbolo del compromiso del amor verdadero.",
   "Show photo {number}": "Mostrar foto {number}"
 };
-Object.assign(translations, {"Charms & Keychains":"吊飾與鑰匙圈","Pouches":"收納小包","Necklaces":"項鍊","Bracelets":"手鍊","Christmas Decorations":"聖誕裝飾","Price on request":"價格請洽詢","View photos":"查看照片"}, orderZh);
-Object.assign(spanish, {"Charms & Keychains":"Colgantes y llaveros","Pouches":"Estuches","Necklaces":"Collares","Bracelets":"Pulseras","Christmas Decorations":"Decoraciones navideñas","Price on request":"Precio a consultar","View photos":"Ver fotos"}, orderEs);
+Object.assign(translations, {"Charms & Keychains":"吊飾與鑰匙圈","Pouches":"收納小包","All jewelry":"全部飾品","Necklaces":"項鍊","Bracelets":"手鍊","Christmas Decorations":"聖誕裝飾","Price on request":"價格請洽詢","View photos":"查看照片"}, orderZh);
+Object.assign(spanish, {"Charms & Keychains":"Amuletos / Llaveros","Pouches":"Estuches","All jewelry":"Toda la joyería","Necklaces":"Collares","Bracelets":"Pulseras","Christmas Decorations":"Decoraciones navideñas","Price on request":"Precio a consultar","View photos":"Ver fotos"}, orderEs);
 let language = 'es';
 try { const saved = localStorage.getItem('coscolin-language'); if (['en', 'es', 'zh-Hant'].includes(saved)) language = saved; } catch {}
 export const getLanguage = () => language;

@@ -13,10 +13,10 @@ export default async (req: Request) => {
  if (!cookie) headers.set('Set-Cookie',`coscolin_bag=${sessionId}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`);
  try {
   if (req.method === 'POST') {
-   const body = await req.json();
+   const body = await req.json().catch(()=>null);
    if (!body || typeof body !== 'object') return Response.json({error:'Please send a valid bag update.'},{status:400,headers});
    const { productId, quantity } = body;
-   if (!products.some(p=>p.id===productId) || !Number.isInteger(quantity) || quantity<0 || quantity>20) return Response.json({error:'Choose a valid item and quantity from 0 to 20.'},{status:400,headers});
+   if (!products.some(p=>p.id===productId&&(!p.legacyHidden||quantity===0)) || !Number.isInteger(quantity) || quantity<0 || quantity>20) return Response.json({error:'Choose a valid item and quantity from 0 to 20.'},{status:400,headers});
    const condition=and(eq(cartItems.sessionId,sessionId),eq(cartItems.productId,productId));
    await db.transaction(async tx => {
     await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${sessionId}, 0))`);

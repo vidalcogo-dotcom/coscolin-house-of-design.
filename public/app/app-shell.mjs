@@ -18,7 +18,10 @@ for (const button of screenButtons) {
 document.querySelector('[data-open-catalog]').addEventListener('click', () => showScreen('catalog'));
 for (const button of document.querySelectorAll('[data-quick-filter]')) {
   button.addEventListener('click', () => {
-    document.querySelector(`[data-filter="${button.dataset.quickFilter}"]`).click();
+    if(button.dataset.quickFilter==='jewelry'){
+      const select=document.querySelector('#jewelry-filter');
+      select.value='jewelry';select.dispatchEvent(new Event('change'));
+    }else document.querySelector(`[data-filter="${button.dataset.quickFilter}"]`).click();
     showScreen('catalog');
   });
 }

@@ -1,0 +1,1210 @@
+{
+  "visibleProducts": 67,
+  "codedProducts": 63,
+  "existingPriceRecords": 19,
+  "proposedPriceRecords": 49,
+  "merged": {
+    "legacyId": "olive-utility-tote",
+    "legacyPriceRM": 165,
+    "activeId": "military",
+    "activePriceRM": 150,
+    "note": "Existing stock records require reconciliation before production; no database changed."
+  },
+  "photos": 115,
+  "modelFirst": 62,
+  "productPhoto": 51,
+  "uniquePhotos": 115,
+  "collectionFeature": "/images/campaign/christmas-gift-box.webp",
+  "products": [
+    {
+      "id": "flower-pouchy",
+      "code": "P-003",
+      "name": "Flower Pouchy",
+      "priceRM": 30,
+      "priceStatus": "Existing — unchanged",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 0
+      },
+      "photos": [
+        "/images/campaign/p-003-lifestyle.webp",
+        "/images/campaign/p-003-product.webp"
+      ]
+    },
+    {
+      "id": "monochrome-drawstring",
+      "code": "",
+      "name": "Monochrome Drawstring Bag",
+      "priceRM": 135,
+      "priceStatus": "Existing — unchanged",
+      "modelPhoto": false,
+      "productPhoto": true,
+      "photoReview": {
+        "model": false,
+        "studio": true,
+        "draftCount": 0
+      },
+      "photos": [
+        "/images/monochrome-drawstring-bag.jpg"
+      ]
+    },
+    {
+      "id": "terra",
+      "code": "B-001",
+      "name": "Terra Mare Blue Tote",
+      "priceRM": 245,
+      "priceStatus": "Existing — unchanged",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 1
+      },
+      "photos": [
+        "/images/terra-mare-laura-hero.jpg",
+        "/images/campaign/b-001-lifestyle.webp",
+        "/images/campaign/b-001-product.webp"
+      ]
+    },
+    {
+      "id": "valencia",
+      "code": "",
+      "name": "Valencia Market Tote",
+      "priceRM": 225,
+      "priceStatus": "Existing — unchanged",
+      "modelPhoto": false,
+      "productPhoto": true,
+      "photoReview": {
+        "model": false,
+        "studio": true,
+        "draftCount": 0,
+        "legacyImageNeedsReplacement": true
+      },
+      "photos": [
+        "/images/valencia-bags.png"
+      ]
+    },
+    {
+      "id": "military",
+      "code": "B-003",
+      "name": "Military Utility Bag",
+      "priceRM": 150,
+      "priceStatus": "Existing — unchanged",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 1
+      },
+      "photos": [
+        "/images/military-bag.jpg",
+        "/images/campaign/b-003-lifestyle.webp",
+        "/images/campaign/b-003-product.webp"
+      ]
+    },
+    {
+      "id": "geometric",
+      "code": "B-002",
+      "name": "Geometric City Bag",
+      "priceRM": 235,
+      "priceStatus": "Existing — unchanged",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 0
+      },
+      "photos": [
+        "/images/campaign/b-002-lifestyle.webp",
+        "/images/campaign/b-002-product.webp"
+      ]
+    },
+    {
+      "id": "charm",
+      "code": "",
+      "name": "Braided Waist Charm",
+      "priceRM": 58,
+      "priceStatus": "Existing — unchanged",
+      "modelPhoto": true,
+      "productPhoto": false,
+      "photoReview": {
+        "model": true,
+        "studio": false,
+        "draftCount": 0,
+        "legacyImageNeedsReplacement": true
+      },
+      "photos": [
+        "/images/lady-charm.jpg"
+      ]
+    },
+    {
+      "id": "everyday",
+      "code": "",
+      "name": "Everyday Bag Charm",
+      "priceRM": 48,
+      "priceStatus": "Existing — unchanged",
+      "modelPhoto": true,
+      "productPhoto": false,
+      "photoReview": {
+        "model": true,
+        "studio": false,
+        "draftCount": 0,
+        "legacyImageNeedsReplacement": true
+      },
+      "photos": [
+        "/images/people-and-charms.png"
+      ]
+    },
+    {
+      "id": "peace-heart",
+      "code": "BR-004",
+      "name": "Peace Heart",
+      "priceRM": 45,
+      "priceStatus": "Existing — unchanged",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 1
+      },
+      "photos": [
+        "/images/campaign/br-004-lifestyle.webp",
+        "/images/campaign/br-004-product.webp"
+      ]
+    },
+    {
+      "id": "white-halo",
+      "code": "BR-007",
+      "name": "White Halo",
+      "priceRM": 35,
+      "priceStatus": "Existing — unchanged",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 1
+      },
+      "photos": [
+        "/images/campaign/br-007-lifestyle.webp",
+        "/images/campaign/br-007-product.webp"
+      ]
+    },
+    {
+      "id": "jade-whisper",
+      "code": "BR-003",
+      "name": "Jade Whisper",
+      "priceRM": 50,
+      "priceStatus": "Existing — unchanged",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 2
+      },
+      "photos": [
+        "/images/campaign/br-003-lifestyle.webp",
+        "/images/campaign/br-003-product.webp"
+      ]
+    },
+    {
+      "id": "midnight-bloom",
+      "code": "BR-008",
+      "name": "Midnight Bloom",
+      "priceRM": 40,
+      "priceStatus": "Existing — unchanged",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 0
+      },
+      "photos": [
+        "/images/campaign/br-008-lifestyle.webp",
+        "/images/campaign/br-008-product.webp"
+      ]
+    },
+    {
+      "id": "myriad-chain",
+      "code": "BR-006",
+      "name": "Myriad Chain",
+      "priceRM": 55,
+      "priceStatus": "Existing — unchanged",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 0
+      },
+      "photos": [
+        "/images/campaign/br-006-lifestyle.webp",
+        "/images/campaign/br-006-product.webp"
+      ]
+    },
+    {
+      "id": "yin-yang-heart",
+      "code": "N-006",
+      "name": "Yin & Yang Heart Pendant",
+      "priceRM": 75,
+      "priceStatus": "Existing — unchanged",
+      "modelPhoto": true,
+      "productPhoto": false,
+      "photoReview": {
+        "model": true,
+        "studio": false,
+        "draftCount": 0
+      },
+      "photos": [
+        "/images/campaign/n-006-lifestyle.webp"
+      ]
+    },
+    {
+      "id": "jade",
+      "code": "N-005",
+      "name": "Jade Ring Pendant",
+      "priceRM": 125,
+      "priceStatus": "Existing — unchanged",
+      "modelPhoto": true,
+      "productPhoto": false,
+      "photoReview": {
+        "model": true,
+        "studio": false,
+        "draftCount": 0
+      },
+      "photos": [
+        "/images/campaign/n-005-lifestyle.webp"
+      ]
+    },
+    {
+      "id": "knot",
+      "code": "N-007",
+      "name": "Knot Cord Pendant",
+      "priceRM": 110,
+      "priceStatus": "Existing — unchanged",
+      "modelPhoto": true,
+      "productPhoto": false,
+      "photoReview": {
+        "model": true,
+        "studio": false,
+        "draftCount": 0
+      },
+      "photos": [
+        "/images/campaign/n-007-lifestyle.webp"
+      ]
+    },
+    {
+      "id": "solar",
+      "code": "BR-002",
+      "name": "Solar Braid",
+      "priceRM": 95,
+      "priceStatus": "Existing — unchanged",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 2
+      },
+      "photos": [
+        "/images/campaign/br-002-lifestyle.webp",
+        "/images/campaign/br-002-product.webp"
+      ]
+    },
+    {
+      "id": "desert",
+      "code": "BR-009",
+      "name": "Desert Stripe",
+      "priceRM": 105,
+      "priceStatus": "Existing — unchanged",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 0
+      },
+      "photos": [
+        "/images/campaign/br-009-lifestyle.webp",
+        "/images/campaign/br-009-product.webp"
+      ]
+    },
+    {
+      "id": "ck-001",
+      "code": "CK-001",
+      "name": "Monochrome Flow — 35 cm",
+      "priceRM": 45,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 0
+      },
+      "photos": [
+        "/images/campaign/ck-001-lifestyle.webp",
+        "/images/campaign/ck-001-product.webp"
+      ]
+    },
+    {
+      "id": "ck-002",
+      "code": "CK-002",
+      "name": "Silver Eclipse — 25 cm",
+      "priceRM": 35,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 0
+      },
+      "photos": [
+        "/images/campaign/ck-002-lifestyle.webp",
+        "/images/campaign/ck-002-product.webp"
+      ]
+    },
+    {
+      "id": "ck-003",
+      "code": "CK-003",
+      "name": "Rainbow Galaxy — 25 cm",
+      "priceRM": 35,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 0
+      },
+      "photos": [
+        "/images/campaign/ck-003-lifestyle.webp",
+        "/images/campaign/ck-003-product.webp"
+      ]
+    },
+    {
+      "id": "ck-004",
+      "code": "CK-004",
+      "name": "Fjord Braid — 25 cm",
+      "priceRM": 35,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 0
+      },
+      "photos": [
+        "/images/campaign/ck-004-lifestyle.webp",
+        "/images/campaign/ck-004-product.webp"
+      ]
+    },
+    {
+      "id": "ck-005",
+      "code": "CK-005",
+      "name": "Fjord Twist — 20 cm",
+      "priceRM": 30,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 0
+      },
+      "photos": [
+        "/images/campaign/ck-005-lifestyle.webp",
+        "/images/campaign/ck-005-product.webp"
+      ]
+    },
+    {
+      "id": "ck-006",
+      "code": "CK-006",
+      "name": "Midnight Heart",
+      "priceRM": 30,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 0
+      },
+      "photos": [
+        "/images/campaign/ck-006-lifestyle.webp",
+        "/images/campaign/ck-006-product.webp"
+      ]
+    },
+    {
+      "id": "ck-007",
+      "code": "CK-007",
+      "name": "Silver Infinity",
+      "priceRM": 30,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": false,
+      "productPhoto": true,
+      "photoReview": {
+        "model": false,
+        "studio": true,
+        "draftCount": 0
+      },
+      "photos": [
+        "/images/campaign/ck-007-product.webp"
+      ]
+    },
+    {
+      "id": "ck-008",
+      "code": "CK-008",
+      "name": "Golden Sun",
+      "priceRM": 28,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": false,
+      "productPhoto": true,
+      "photoReview": {
+        "model": false,
+        "studio": true,
+        "draftCount": 0
+      },
+      "photos": [
+        "/images/campaign/ck-008-product.webp"
+      ]
+    },
+    {
+      "id": "ck-009",
+      "code": "CK-009",
+      "name": "Silver Fusion",
+      "priceRM": 30,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 0
+      },
+      "photos": [
+        "/images/campaign/ck-009-lifestyle.webp",
+        "/images/campaign/ck-009-product.webp"
+      ]
+    },
+    {
+      "id": "ck-010",
+      "code": "CK-010",
+      "name": "Purple Flame",
+      "priceRM": 30,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 0
+      },
+      "photos": [
+        "/images/campaign/ck-010-lifestyle.webp",
+        "/images/campaign/ck-010-product.webp"
+      ]
+    },
+    {
+      "id": "ck-011",
+      "code": "CK-011",
+      "name": "Four Elements",
+      "priceRM": 25,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 1
+      },
+      "photos": [
+        "/images/campaign/ck-011-lifestyle.webp",
+        "/images/campaign/ck-011-product.webp"
+      ]
+    },
+    {
+      "id": "ck-012",
+      "code": "CK-012",
+      "name": "Blue Rose",
+      "priceRM": 25,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 0
+      },
+      "photos": [
+        "/images/campaign/ck-012-lifestyle.webp",
+        "/images/campaign/ck-012-product.webp"
+      ]
+    },
+    {
+      "id": "ck-013",
+      "code": "CK-013",
+      "name": "Silver Shadow",
+      "priceRM": 30,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 1
+      },
+      "photos": [
+        "/images/campaign/ck-013-lifestyle.webp",
+        "/images/campaign/ck-013-product.webp"
+      ]
+    },
+    {
+      "id": "ck-014",
+      "code": "CK-014",
+      "name": "Silver Cascade",
+      "priceRM": 35,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 1
+      },
+      "photos": [
+        "/images/campaign/ck-014-lifestyle.webp",
+        "/images/campaign/ck-014-product.webp"
+      ]
+    },
+    {
+      "id": "ck-015",
+      "code": "CK-015",
+      "name": "Ocean Drift",
+      "priceRM": 35,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 0
+      },
+      "photos": [
+        "/images/campaign/ck-015-lifestyle.webp",
+        "/images/campaign/ck-015-product.webp"
+      ]
+    },
+    {
+      "id": "ck-016",
+      "code": "CK-016",
+      "name": "Golden Earth",
+      "priceRM": 30,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 1
+      },
+      "photos": [
+        "/images/campaign/ck-016-lifestyle.webp",
+        "/images/campaign/ck-016-product.webp"
+      ]
+    },
+    {
+      "id": "ck-017",
+      "code": "CK-017",
+      "name": "Urban Loop",
+      "priceRM": 30,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 2
+      },
+      "photos": [
+        "/images/campaign/ck-017-lifestyle.webp",
+        "/images/campaign/ck-017-product.webp"
+      ]
+    },
+    {
+      "id": "ck-018",
+      "code": "CK-018",
+      "name": "Midnight Gold",
+      "priceRM": 35,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 0
+      },
+      "photos": [
+        "/images/campaign/ck-018-lifestyle.webp",
+        "/images/campaign/ck-018-product.webp"
+      ]
+    },
+    {
+      "id": "ck-019",
+      "code": "CK-019",
+      "name": "Cherry Frost",
+      "priceRM": 25,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": false,
+      "photoReview": {
+        "model": true,
+        "studio": false,
+        "draftCount": 1
+      },
+      "photos": [
+        "/images/campaign/ck-019-lifestyle.webp"
+      ]
+    },
+    {
+      "id": "ck-020",
+      "code": "CK-020",
+      "name": "Cherry Twist",
+      "priceRM": 25,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 1
+      },
+      "photos": [
+        "/images/campaign/ck-020-lifestyle.webp",
+        "/images/campaign/ck-020-product.webp"
+      ]
+    },
+    {
+      "id": "ck-021",
+      "code": "CK-021",
+      "name": "Mono Mini",
+      "priceRM": 20,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": false,
+      "photoReview": {
+        "model": true,
+        "studio": false,
+        "draftCount": 1
+      },
+      "photos": [
+        "/images/campaign/ck-021-lifestyle.webp"
+      ]
+    },
+    {
+      "id": "ck-022",
+      "code": "CK-022",
+      "name": "Urban Silver",
+      "priceRM": 35,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 0
+      },
+      "photos": [
+        "/images/campaign/ck-022-lifestyle.webp",
+        "/images/campaign/ck-022-product.webp"
+      ]
+    },
+    {
+      "id": "ck-023",
+      "code": "CK-023",
+      "name": "Monochrome Fringe",
+      "priceRM": 30,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 1
+      },
+      "photos": [
+        "/images/campaign/ck-023-lifestyle.webp",
+        "/images/campaign/ck-023-product.webp"
+      ]
+    },
+    {
+      "id": "ck-024",
+      "code": "CK-024",
+      "name": "Earth Fusion",
+      "priceRM": 30,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": false,
+      "productPhoto": true,
+      "photoReview": {
+        "model": false,
+        "studio": true,
+        "draftCount": 0
+      },
+      "photos": [
+        "/images/campaign/ck-024-product.webp"
+      ]
+    },
+    {
+      "id": "ck-025",
+      "code": "CK-025",
+      "name": "Silver Orbit",
+      "priceRM": 30,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 1
+      },
+      "photos": [
+        "/images/campaign/ck-025-lifestyle.webp",
+        "/images/campaign/ck-025-product.webp"
+      ]
+    },
+    {
+      "id": "ck-026",
+      "code": "CK-026",
+      "name": "Champagne Twist",
+      "priceRM": 35,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 1
+      },
+      "photos": [
+        "/images/campaign/ck-026-lifestyle.webp",
+        "/images/campaign/ck-026-product.webp"
+      ]
+    },
+    {
+      "id": "ck-027",
+      "code": "CK-027",
+      "name": "Emerald Chain",
+      "priceRM": 35,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 1
+      },
+      "photos": [
+        "/images/campaign/ck-027-lifestyle.webp",
+        "/images/campaign/ck-027-product.webp"
+      ]
+    },
+    {
+      "id": "ck-028",
+      "code": "CK-028",
+      "name": "Golden Eye",
+      "priceRM": 30,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 2
+      },
+      "photos": [
+        "/images/campaign/ck-028-lifestyle.webp",
+        "/images/campaign/ck-028-product.webp"
+      ]
+    },
+    {
+      "id": "ck-029",
+      "code": "CK-029",
+      "name": "Fjord Heritage",
+      "priceRM": 35,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 1
+      },
+      "photos": [
+        "/images/campaign/ck-029-lifestyle.webp",
+        "/images/campaign/ck-029-product.webp"
+      ]
+    },
+    {
+      "id": "ck-030",
+      "code": "CK-030",
+      "name": "Ocean Lock",
+      "priceRM": 35,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 0
+      },
+      "photos": [
+        "/images/campaign/ck-030-lifestyle.webp",
+        "/images/campaign/ck-030-product.webp"
+      ]
+    },
+    {
+      "id": "ck-031",
+      "code": "CK-031",
+      "name": "Autumn Leaf",
+      "priceRM": 30,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": false,
+      "photoReview": {
+        "model": true,
+        "studio": false,
+        "draftCount": 1
+      },
+      "photos": [
+        "/images/campaign/ck-031-lifestyle.webp"
+      ]
+    },
+    {
+      "id": "ck-032",
+      "code": "CK-032",
+      "name": "Crystal Heart",
+      "priceRM": 35,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": false,
+      "photoReview": {
+        "model": true,
+        "studio": false,
+        "draftCount": 1
+      },
+      "photos": [
+        "/images/campaign/ck-032-lifestyle.webp"
+      ]
+    },
+    {
+      "id": "ck-033",
+      "code": "CK-033",
+      "name": "Golden Links",
+      "priceRM": 35,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 1
+      },
+      "photos": [
+        "/images/campaign/ck-033-lifestyle.webp",
+        "/images/campaign/ck-033-product.webp"
+      ]
+    },
+    {
+      "id": "ck-034",
+      "code": "CK-034",
+      "name": "Olive Bloom",
+      "priceRM": 30,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 1
+      },
+      "photos": [
+        "/images/campaign/ck-034-lifestyle.webp",
+        "/images/campaign/ck-034-product.webp"
+      ]
+    },
+    {
+      "id": "b-004",
+      "code": "B-004",
+      "name": "Attitude",
+      "priceRM": 135,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 1
+      },
+      "photos": [
+        "/images/campaign/b-004-lifestyle.webp",
+        "/images/campaign/b-004-product.webp"
+      ]
+    },
+    {
+      "id": "p-001",
+      "code": "P-001",
+      "name": "Floral Sand",
+      "priceRM": 30,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 0
+      },
+      "photos": [
+        "/images/campaign/p-001-lifestyle.webp",
+        "/images/campaign/p-001-product.webp"
+      ]
+    },
+    {
+      "id": "p-002",
+      "code": "P-002",
+      "name": "Floral Mist",
+      "priceRM": 30,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 0
+      },
+      "photos": [
+        "/images/campaign/p-002-lifestyle.webp",
+        "/images/campaign/p-002-product.webp"
+      ]
+    },
+    {
+      "id": "n-001",
+      "code": "N-001",
+      "name": "Malachite Essence",
+      "priceRM": 95,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": false,
+      "photoReview": {
+        "model": true,
+        "studio": false,
+        "draftCount": 1
+      },
+      "photos": [
+        "/images/campaign/n-001-lifestyle.webp"
+      ]
+    },
+    {
+      "id": "n-002",
+      "code": "N-002",
+      "name": "Tiger’s Eye",
+      "priceRM": 95,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": false,
+      "photoReview": {
+        "model": true,
+        "studio": false,
+        "draftCount": 1
+      },
+      "photos": [
+        "/images/campaign/n-002-lifestyle.webp"
+      ]
+    },
+    {
+      "id": "n-003",
+      "code": "N-003",
+      "name": "Obsidian Eclipse",
+      "priceRM": 85,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": false,
+      "photoReview": {
+        "model": true,
+        "studio": false,
+        "draftCount": 1
+      },
+      "photos": [
+        "/images/campaign/n-003-lifestyle.webp"
+      ]
+    },
+    {
+      "id": "n-004",
+      "code": "N-004",
+      "name": "White Jade",
+      "priceRM": 65,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": false,
+      "photoReview": {
+        "model": true,
+        "studio": false,
+        "draftCount": 0
+      },
+      "photos": [
+        "/images/campaign/n-004-lifestyle.webp"
+      ]
+    },
+    {
+      "id": "n-008",
+      "code": "N-008",
+      "name": "Silver Drift",
+      "priceRM": 75,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": false,
+      "photoReview": {
+        "model": true,
+        "studio": false,
+        "draftCount": 1
+      },
+      "photos": [
+        "/images/campaign/n-008-lifestyle.webp"
+      ]
+    },
+    {
+      "id": "n-009",
+      "code": "N-009",
+      "name": "Crimson Flow",
+      "priceRM": 85,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": false,
+      "photoReview": {
+        "model": true,
+        "studio": false,
+        "draftCount": 1
+      },
+      "photos": [
+        "/images/campaign/n-009-lifestyle.webp"
+      ]
+    },
+    {
+      "id": "n-010",
+      "code": "N-010",
+      "name": "Emerald Bloom",
+      "priceRM": 85,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": false,
+      "photoReview": {
+        "model": true,
+        "studio": false,
+        "draftCount": 1
+      },
+      "photos": [
+        "/images/campaign/n-010-lifestyle.webp"
+      ]
+    },
+    {
+      "id": "br-001",
+      "code": "BR-001",
+      "name": "Golden Emerald",
+      "priceRM": 55,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 0
+      },
+      "photos": [
+        "/images/campaign/br-001-lifestyle.webp",
+        "/images/campaign/br-001-product.webp"
+      ]
+    },
+    {
+      "id": "br-005",
+      "code": "BR-005",
+      "name": "Silver Essence",
+      "priceRM": 50,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 2
+      },
+      "photos": [
+        "/images/campaign/br-005-lifestyle.webp",
+        "/images/campaign/br-005-product.webp"
+      ]
+    },
+    {
+      "id": "x-001",
+      "code": "X-001",
+      "name": "Classic Noel — Red & Green",
+      "priceRM": 25,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 2
+      },
+      "photos": [
+        "/images/campaign/x-001-lifestyle.webp",
+        "/images/campaign/x-001-product.webp"
+      ]
+    },
+    {
+      "id": "x-002",
+      "code": "X-002",
+      "name": "Candy Noel — Red & White",
+      "priceRM": 20,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 2
+      },
+      "photos": [
+        "/images/campaign/x-002-lifestyle.webp",
+        "/images/campaign/x-002-product.webp"
+      ]
+    },
+    {
+      "id": "x-003",
+      "code": "X-003",
+      "name": "Golden Noel — Gold & Green",
+      "priceRM": 25,
+      "priceStatus": "Proposed — approval required",
+      "modelPhoto": true,
+      "productPhoto": true,
+      "photoReview": {
+        "model": true,
+        "studio": true,
+        "draftCount": 2
+      },
+      "photos": [
+        "/images/campaign/x-003-lifestyle.webp",
+        "/images/campaign/x-003-product.webp"
+      ]
+    }
+  ]
+}

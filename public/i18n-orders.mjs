@@ -1,5 +1,9 @@
 // Translations for the enlarged product view, checkout, order page and payment steps: [English, 繁體中文, Español]
 const rows = [
+ ['Payment proof rejected','付款證明未通過','Comprobante rechazado'],
+ ['The payment proof could not be verified. Please check your payment and upload the correct receipt.','無法核實付款證明。請檢查付款並上載正確收據。','No se pudo verificar el comprobante. Comprueba el pago y sube el recibo correcto.'],
+ ['Please refresh the checkout and try again.','請重新載入結帳頁面再試。','Actualiza la página de pago y vuelve a intentarlo.'],
+ ['Choose a valid JPG, PNG, WebP, HEIC or PDF file.','請選擇有效的 JPG、PNG、WebP、HEIC 或 PDF 檔案。','Selecciona un JPG, PNG, WebP, HEIC o PDF válido.'],
  ['Pre-order', '預購', 'Reserva'],
  ['View {name}', '查看 {name}', 'Ver {name}'],
  ['Close product', '關閉商品', 'Cerrar producto'],
@@ -44,7 +48,7 @@ const rows = [
  ['This order was cancelled. Please contact us if you already paid.', '此訂單已取消。如已付款，請聯絡我們。', 'Este pedido se canceló. Si ya pagaste, contáctanos.'],
  ['This order already has the maximum number of uploads. Please contact us.', '此訂單的上載數量已達上限，請聯絡我們。', 'Este pedido ya tiene el máximo de archivos. Contáctanos.'],
  ['Please choose a screenshot or PDF of your payment.', '請選擇付款截圖或 PDF。', 'Elige una captura o PDF de tu pago.'],
- ['Please upload a file smaller than 5 MB.', '請上載小於 5 MB 的檔案。', 'Sube un archivo de menos de 5 MB.'],
+ ['Please upload a file smaller than 4 MB.', '請上載小於 4 MB 的檔案。', 'Sube un archivo de menos de 4 MB.'],
  ['Please upload a JPG, PNG, HEIC or PDF file.', '請上載 JPG、PNG、HEIC 或 PDF 檔案。', 'Sube un archivo JPG, PNG, HEIC o PDF.'],
  ['Loading your order…', '正在載入訂單…', 'Cargando tu pedido…'],
  ['the deadline has passed', '已超過付款期限', 'el plazo ha terminado'],
@@ -104,7 +108,7 @@ const rows = [
  ['You will see the name {name} when you pay.', '付款時會顯示收款人名稱 {name}。', 'Al pagar verás el nombre {name}.'],
  ['Upload your payment proof', '上載付款證明', 'Sube tu comprobante de pago'],
  ['After paying, upload a screenshot or PDF of your receipt so Vidal can confirm it quickly.', '付款後，請上載收據截圖或 PDF，方便 Vidal 盡快確認。', 'Después de pagar, sube una captura o PDF del recibo para que Vidal lo confirme rápido.'],
- ['Screenshot or PDF (max 5 MB)', '截圖或 PDF（最大 5 MB）', 'Captura o PDF (máx. 5 MB)'],
+ ['Screenshot or PDF (max 4 MB)', '截圖或 PDF（最大 4 MB）', 'Captura o PDF (máx. 4 MB)'],
  ['Uploading…', '上載中…', 'Subiendo…'],
  ['Upload payment proof', '上載付款證明', 'Subir comprobante'],
  ['Uploads received: {count}', '已收到上載：{count}', 'Archivos recibidos: {count}'],

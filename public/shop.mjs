@@ -1,17 +1,26 @@
 import {t, getLanguage, translatePage} from './i18n.mjs';
 import {shop} from './shop-config.mjs';
 import {products as purchasableProducts, campaignProducts} from './catalog.mjs';
-const products=[...purchasableProducts,...campaignProducts];
+const products=[...purchasableProducts,...campaignProducts].filter(p=>!p.legacyHidden);
 import {formatMoney, formatBaseMoney} from './currency.mjs';
 const money=formatMoney;
+const localReview=['localhost','127.0.0.1','::1'].includes(location.hostname);
+const showPrice=p=>p.catalogOnly?(localReview&&Number.isFinite(p.price)?money(p.price)+' (proposed)':t('Price on request')):money(p.price);
 const catalog=document.querySelector('#catalog');
+const photoClass=(product,url)=>product.photoCropTop?.includes(url)?' class="photo-crop-label"':'';
+const giftFeature=document.createElement('section');
+giftFeature.className='christmas-gift-feature';giftFeature.hidden=true;
+const giftImage=document.createElement('img');giftImage.src='/images/campaign/christmas-gift-box.webp';giftImage.alt='Coscolin Christmas gift box with small red and white, medium gold and green and large red and green decorations';giftImage.loading='lazy';giftFeature.append(giftImage);
+catalog.before(giftFeature);
+let activeFilter='all';
+const updateGiftFeature=()=>{giftFeature.hidden=activeFilter!=='christmas';};
 if(!document.querySelector('#product-dialog')){
  document.body.insertAdjacentHTML('beforeend',`<dialog id="product-dialog" class="storefront-product-dialog" aria-labelledby="product-dialog-title"><button class="product-dialog-close" data-close="product-dialog" aria-label="Close product">&times;</button><div id="product-detail"><figure class="product-detail-image"><img id="product-dialog-image" alt=""><div class="product-dialog-gallery" id="product-dialog-gallery" hidden></div></figure><div class="product-detail-copy"><p class="campaign-kicker eyebrow" id="product-dialog-category"></p><h2 id="product-dialog-title"></h2><p class="product-detail-desc" id="product-dialog-description"></p><strong class="product-detail-price" id="product-dialog-price"></strong><button class="add-btn primary-button" type="button" id="product-dialog-add" data-add=""></button></div></div></dialog>`);
 }
 const productDialog=document.querySelector('#product-dialog');
 const productDialogAdd=document.querySelector('#product-dialog-add');
 productDialog.setAttribute('data-i18n-skip','');
-const categoryLabels={bags:'Bags & totes',charms:'Charms & Keychains',jewelry:'Jewelry',pouches:'Pouches',necklaces:'Necklaces',bracelets:'Bracelets',christmas:'Christmas Decorations'};
+const categoryLabels={bags:'Bags & totes',charms:'Charms & Keychains',jewelry:'Jewelry',pouches:'Pouches',necklaces:'Necklaces',bracelets:'Bracelets',christmas:'Christmas Decorations',coasters:'Coasters'};
 const matchesCategory=(filter,category)=>filter==='all'||filter===category||(filter==='jewelry'&&['necklaces','bracelets'].includes(category));
 let selectedProduct=null;
 let availability={};
@@ -19,11 +28,11 @@ const buyLabel=id=>availability[id]===undefined?t('Add to bag'):availability[id]
 function renderCatalog(){
  catalog.replaceChildren();
  for(const p of products){
- const card=document.createElement('article');card.className='product-card';card.dataset.category=p.category;
+ const card=document.createElement('article');card.className='product-card';card.dataset.category=p.category;card.dataset.productId=p.id;
  const image=productDialog
-  ?`<button class="image-wrapper product-image-button" type="button" data-product-view="${p.id}" aria-label="${t('View {name}',{name:t(p.name)})}"><img src="${p.image}" alt="${t(p.name)}" loading="lazy"></button>`
+  ?`<button class="image-wrapper product-image-button" type="button" data-product-view="${p.id}" aria-label="${t('View {name}',{name:t(p.name)})}"><img${photoClass(p,p.image)} src="${p.image}" alt="${t(p.name)}" loading="lazy"></button>`
   :`<div class="image-wrapper${p.gallery?' has-second-photo':''}"><img src="${p.image}" alt="${t(p.name)}" loading="lazy">${p.gallery?`<img class="second-photo" src="${p.gallery[1]}" alt="" loading="lazy">`:''}</div>`;
- card.innerHTML=`${image}<div class="product-info"><h3 class="product-title"><button type="button" class="product-title-btn" data-product-view="${p.id}">${t(p.name)}</button></h3><p class="product-desc">${t(p.description)}</p><div class="product-buy"><span class="price">${p.catalogOnly?t("Price on request"):money(p.price)}</span>${p.catalogOnly?`<button class="add-btn" type="button" data-product-view="${p.id}">${t("View photos")}</button>`:`<button class="add-btn" data-add="${p.id}">${buyLabel(p.id)}</button>`}</div></div>`;
+ card.innerHTML=`${image}<div class="product-info"><h3 class="product-title"><button type="button" class="product-title-btn" data-product-view="${p.id}">${t(p.name)}</button></h3>${p.code?`<p class="product-code">${p.code}</p>`:""}<p class="product-desc">${t(p.description)}</p><div class="product-buy"><span class="price">${showPrice(p)}</span>${p.catalogOnly?`<button class="add-btn" type="button" data-product-view="${p.id}">${t("View photos")}</button>`:`<button class="add-btn" data-add="${p.id}">${buyLabel(p.id)}</button>`}</div></div>`;
  catalog.append(card);
 }
 }
@@ -38,22 +47,22 @@ function updateProductDialog(){
  if(!selectedProduct||!productDialog)return;
  const product=selectedProduct;
  const dialogImage=document.querySelector('#product-dialog-image');
- dialogImage.alt=t(product.name);
+ dialogImage.alt=t(product.name);dialogImage.classList.toggle('photo-crop-label',!!product.photoCropTop?.includes(dialogImage.getAttribute('src')));
  const thumbs=document.querySelector('#product-dialog-gallery');
  if(thumbs){
-  thumbs.replaceChildren();thumbs.hidden=!product.gallery;
+  thumbs.replaceChildren();thumbs.hidden=!product.gallery||product.gallery.length<2;
   for(const [index,src] of (product.gallery||[]).entries()){
    const thumb=document.createElement('button');thumb.type='button';thumb.setAttribute('aria-label',t('Show photo {number}',{number:index+1}));
    thumb.setAttribute('aria-pressed',String(dialogImage.getAttribute('src')===src));
-   thumb.innerHTML=`<img src="${src}" alt="">`;
-   thumb.addEventListener('click',()=>{dialogImage.src=src;for(const b of thumbs.children)b.setAttribute('aria-pressed',String(b===thumb));});
+   thumb.innerHTML=`<img${photoClass(product,src)} src="${src}" alt="">`;
+   thumb.addEventListener('click',()=>{dialogImage.src=src;dialogImage.classList.toggle('photo-crop-label',!!product.photoCropTop?.includes(src));for(const b of thumbs.children)b.setAttribute('aria-pressed',String(b===thumb));});
    thumbs.append(thumb);
   }
  }
- document.querySelector('#product-dialog-category').textContent=t(categoryLabels[product.category]);
+ document.querySelector('#product-dialog-category').textContent=[t(categoryLabels[product.category]),product.code].filter(Boolean).join(' · ');
  document.querySelector('#product-dialog-title').textContent=t(product.name);
- document.querySelector('#product-dialog-description').textContent=t(product.description);
- document.querySelector('#product-dialog-price').textContent=product.catalogOnly?t('Price on request'):money(product.price);
+ document.querySelector('#product-dialog-description').textContent=[t(product.description),product.size].filter(Boolean).join(' · ');
+ document.querySelector('#product-dialog-price').textContent=showPrice(product);
  productDialogAdd.style.display=product.catalogOnly?'none':'';
  if(product.catalogOnly){productDialogAdd.removeAttribute('data-add');}else{productDialogAdd.dataset.add=product.id;}
  productDialogAdd.disabled=!!product.catalogOnly;
@@ -63,11 +72,22 @@ function updateProductDialog(){
  note.className='stock-note '+(availability[product.id]?'ready':'preorder');
  note.textContent=availability[product.id]===undefined?'':availability[product.id]?t('In stock – ready to ship'):t('Pre-order – made for you, ships in about {weeks} weeks',{weeks:shop.preorderWeeks});
 }
-renderCatalog();
-for(const button of document.querySelectorAll('.filter-btn'))button.addEventListener('click',()=>{
- document.querySelectorAll('.filter-btn').forEach(b=>{const active=b===button;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
- document.querySelectorAll('.product-card').forEach(card=>card.classList.toggle('hidden',!matchesCategory(button.dataset.filter,card.dataset.category)));
-});
+renderCatalog();updateGiftFeature();
+const jewelryFilter=document.querySelector('#jewelry-filter');
+const jewelryCategories=['jewelry','necklaces','bracelets'];
+function applyCategoryFilter(filter){
+ activeFilter=filter;
+ for(const button of document.querySelectorAll('button.filter-btn')){
+  const active=button.dataset.filter===filter;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));
+ }
+ if(jewelryFilter){
+  const active=jewelryCategories.includes(filter);jewelryFilter.value=active?filter:'';jewelryFilter.classList.toggle('active',active);
+ }
+ for(const card of document.querySelectorAll('.product-card'))card.classList.toggle('hidden',!matchesCategory(filter,card.dataset.category));
+ updateGiftFeature();
+}
+for(const button of document.querySelectorAll('button.filter-btn'))button.addEventListener('click',()=>applyCategoryFilter(button.dataset.filter));
+jewelryFilter?.addEventListener('change',()=>applyCategoryFilter(jewelryFilter.value||'jewelry'));
 let items=[];let busy=false;let vipSending=false;
 const vipForm=document.querySelector("#vip-form");
 const vipSubmit=document.querySelector("#vip-submit");
@@ -81,14 +101,14 @@ function renderBag(data){
 }
 async function loadBag(){const response=await fetch('/api/bag');const data=await response.json();if(!response.ok)throw new Error(data.error);renderBag(data);}
 async function changeBag(id,quantity){
- if(busy||vipSending)return;busy=true;vipSubmit.disabled=true;status.textContent=t("Saving your bag…");document.querySelectorAll('[data-add],[data-quantity]').forEach(b=>b.disabled=true);
+ if(busy||vipSending||placing)return;busy=true;vipSubmit.disabled=true;status.textContent=t("Saving your bag…");document.querySelectorAll('[data-add],[data-quantity]').forEach(b=>b.disabled=true);
  try{const response=await fetch('/api/bag',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({productId:id,quantity})});const data=await response.json();if(!response.ok)throw new Error(data.error);renderBag(data);status.textContent=t("Your bag is saved.");}
  catch{status.textContent=t("We could not save your bag. Please try again.");}
  finally{busy=false;vipSubmit.disabled=vipSending||!items.length;renderCheckout();document.querySelectorAll('[data-add]').forEach(b=>b.disabled=false);document.querySelectorAll('[data-quantity]').forEach(b=>b.disabled=Number(b.dataset.value)>20);}
 }
 document.addEventListener('click',async event=>{
  const view=event.target.closest('[data-product-view]');if(view){const product=products.find(item=>item.id===view.dataset.productView);if(product)openProduct(product);}
- const add=event.target.closest('[data-add]');if(add){if(busy||!purchasableProducts.some(p=>p.id===add.dataset.add))return;if(productDialog?.open)productDialog.close();bag.showModal();try{await loadBag();await changeBag(add.dataset.add,Math.min(20,(items.find(p=>p.id===add.dataset.add)?.quantity||0)+1));}catch{status.textContent=t("We could not open your bag. Please try again.");}}
+ const add=event.target.closest('[data-add]');if(add){if(busy||placing||!purchasableProducts.some(p=>p.id===add.dataset.add&&!p.legacyHidden))return;if(productDialog?.open)productDialog.close();bag.showModal();try{await loadBag();await changeBag(add.dataset.add,Math.min(20,(items.find(p=>p.id===add.dataset.add)?.quantity||0)+1));}catch{status.textContent=t("We could not open your bag. Please try again.");}}
  const quantity=event.target.closest('[data-quantity]');if(quantity)await changeBag(quantity.dataset.quantity,Number(quantity.dataset.value));
  const close=event.target.closest('[data-close]');if(close)document.getElementById(close.dataset.close).close();
 });
@@ -109,16 +129,14 @@ document.querySelector('#chat-form').addEventListener('submit',async event=>{
 
 window.addEventListener('languagechange',()=>{
  renderCatalog();
- const filter=document.querySelector('.filter-btn.active')?.dataset.filter||'all';
- document.querySelectorAll('.product-card').forEach(card=>card.classList.toggle('hidden',!matchesCategory(filter,card.dataset.category)));
+ applyCategoryFilter(activeFilter);
  renderBag({items,total:items.reduce((sum,p)=>sum+p.price*p.quantity,0)});
  updateProductDialog();
  status.textContent='';
 });
 window.addEventListener('currencychange',()=>{
  renderCatalog();
- const filter=document.querySelector('.filter-btn.active')?.dataset.filter||'all';
- document.querySelectorAll('.product-card').forEach(card=>card.classList.toggle('hidden',!matchesCategory(filter,card.dataset.category)));
+ applyCategoryFilter(activeFilter);
  renderBag({items,total:items.reduce((sum,p)=>sum+p.price*p.quantity,0)});
  updateProductDialog();
 });
@@ -156,7 +174,14 @@ function readyNote(p){
 
 // ---- Checkout ----
 const ordersKey='coscolin-orders';
-const savedOrders=()=>{try{return JSON.parse(localStorage.getItem(ordersKey)||'[]').filter(o=>o&&typeof o.token==='string'&&typeof o.number==='string').slice(0,5);}catch{return [];}};
+const pendingKey='coscolin-checkout-pending-v1';
+const readPending=()=>{try{return sessionStorage.getItem(pendingKey)}catch{return null}};
+const clearPending=()=>{try{sessionStorage.removeItem(pendingKey)}catch{}};
+let checkoutKey=readPending();
+function getCheckoutKey(){if(!checkoutKey){checkoutKey=crypto.randomUUID();try{sessionStorage.setItem(pendingKey,checkoutKey)}catch{}}return checkoutKey;}
+function completedOrder(result){if(!result||!result.token||!result.number)throw new Error('Your order could not be placed. Please try again.');try{sessionStorage.setItem(ordersKey,JSON.stringify([{number:result.number,token:result.token},...savedOrders()].slice(0,5)));}catch{}clearPending();checkoutKey=null;location.href='/order?o='+encodeURIComponent(result.token);}
+
+const savedOrders=()=>{try{return JSON.parse(sessionStorage.getItem(ordersKey)||'[]').filter(o=>o&&typeof o.token==='string'&&typeof o.number==='string').slice(0,5);}catch{return [];}};
 const vipSection=document.querySelector('.vip-waitlist');
 document.querySelector('.bag-total').insertAdjacentHTML('afterend',`<section class="checkout" id="checkout" aria-labelledby="checkout-title">
  <h2 id="checkout-title">Checkout</h2>
@@ -201,11 +226,13 @@ checkoutForm.addEventListener('submit',async event=>{
  const data=Object.fromEntries(new FormData(checkoutForm));
  placing=true;checkoutSubmit.disabled=true;checkoutStatus.textContent=t('Placing your order…');
  try{
-  const response=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,agree:!!data.agree,language:getLanguage()})});
+  const response=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,agree:!!data.agree,language:getLanguage(),checkoutKey:getCheckoutKey()})});
   const result=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(result.error||'');
-  try{localStorage.setItem(ordersKey,JSON.stringify([{number:result.number,token:result.token},...savedOrders()].slice(0,5)));}catch{}
-  checkoutStatus.textContent=t('Order {number} placed. Opening your payment page…',{number:result.number});
-  location.href=`/order?o=${encodeURIComponent(result.token)}`;
+  if(!response.ok){if(response.status>=400&&response.status<500){clearPending();checkoutKey=null;}throw new Error(result.error||'');}
+  checkoutStatus.textContent='Order '+result.number+' placed. Opening your payment page…';
+  completedOrder(result);
  }catch(error){checkoutStatus.textContent=error.message?t(error.message):t('Your order could not be placed. Please try again.');placing=false;renderCheckout();}
 });
+
+// Recover an already-created order after a lost response; this request cannot create an order.
+if(checkoutKey){(async()=>{placing=true;renderCheckout();try{const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({checkoutKey,retryOnly:true})});if(r.ok){completedOrder(await r.json());return;}if(r.status===404||r.status===400){clearPending();checkoutKey=null;}}catch{}finally{placing=false;renderCheckout();}})();}

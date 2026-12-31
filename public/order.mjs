@@ -22,6 +22,7 @@ const deadline = iso => new Intl.DateTimeFormat(getLanguage() === 'zh-Hant' ? 'z
 const STATUS = {
   awaiting_payment: 'Awaiting payment',
   proof_uploaded: 'Payment proof received',
+  payment_rejected: 'Payment proof rejected',
   paid: 'Paid – being prepared',
   shipped: 'Shipped',
   cancelled: 'Cancelled',
@@ -38,8 +39,9 @@ function statusMessage(o) {
     ? `<p>${o.deliveryMethod === 'overseas' ? t('Vidal will send your international shipping quote (from RM 20) by WhatsApp.') : t('Vidal will confirm your Lalamove or Grab delivery fee by WhatsApp.')}</p>`
     : '';
   switch (o.status) {
+    case 'payment_rejected':
     case 'awaiting_payment':
-      return `<div class="notice notice-action"><h2>${t('Please pay {amount}', {amount: due})}</h2><p>${t('Pay within 24 hours, by {deadline}. Time left: {left}.', {deadline: esc(deadline(o.expiresAt)), left: `<strong data-countdown>${timeLeft(o.expiresAt)}</strong>`})}</p><p>${t('Use {number} as the payment reference, then upload your screenshot below.', {number: `<strong>${esc(o.number)}</strong>`})}</p>${feeLine}</div>`;
+      return `<div class="notice notice-action"><h2>${t('Please pay {amount}', {amount: due})}</h2>${o.status==='payment_rejected'?'<p>'+t('The payment proof could not be verified. Please check your payment and upload the correct receipt.')+'</p>':''}<p>${t('Pay within 24 hours, by {deadline}. Time left: {left}.', {deadline: esc(deadline(o.expiresAt)), left: `<strong data-countdown>${timeLeft(o.expiresAt)}</strong>`})}</p><p>${t('Use {number} as the payment reference, then upload your screenshot below.', {number: `<strong>${esc(o.number)}</strong>`})}</p>${feeLine}</div>`;
     case 'proof_uploaded':
       return `<div class="notice"><h2>${t('Thank you – we are checking your payment')}</h2><p>${t('Vidal will confirm your payment by email or WhatsApp, usually within one day.')}</p>${feeLine}</div>`;
     case 'paid':
@@ -54,7 +56,7 @@ function statusMessage(o) {
 
 function progress(o) {
   if (o.status === 'cancelled') return '';
-  const current = STEPS.indexOf(o.status);
+  const current = STEPS.indexOf(o.status==='payment_rejected'?'awaiting_payment':o.status);
   const labels = ['Order placed', 'Payment sent', 'Paid', 'Shipped'];
   return `<ol class="order-steps">${labels.map((label, i) => `<li class="${i <= current ? 'done' : ''}${i === current ? ' current' : ''}">${t(label)}</li>`).join('')}</ol>`;
 }
@@ -71,7 +73,7 @@ function itemsList(o) {
 }
 
 function paymentPanel(o) {
-  if (o.status === 'cancelled' || o.dueSen <= 0) return '';
+  if (['cancelled','shipped','proof_uploaded'].includes(o.status) || o.dueSen <= 0) return '';
   const amount = (o.dueSen / 100).toFixed(2);
   const tabs = [['duitnow', 'DuitNow QR'], ['tng', 'Touch ’n Go'], ['bank', 'Bank transfer'], ['wise', 'Wise']];
   const qr = (src, name) => `<figure class="qr"><img src="${src}" alt="${esc(t('{name} QR code for {payee}', {name, payee: shop.qrName}))}" width="320"><figcaption><a href="${src}" download>${t('Save QR image')}</a></figcaption></figure>`;
@@ -94,7 +96,7 @@ function uploadPanel(o) {
   if (o.status === 'cancelled' || o.status === 'shipped' || (o.dueSen <= 0 && o.status !== 'proof_uploaded')) return '';
   return `<section class="order-card" aria-labelledby="proof-title"><h2 id="proof-title">${t('Upload your payment proof')}</h2>
     <p>${t('After paying, upload a screenshot or PDF of your receipt so Vidal can confirm it quickly.')}</p>
-    <form id="proof-form"><label for="proof-file">${t('Screenshot or PDF (max 5 MB)')}</label><input id="proof-file" name="proof" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf" required>
+    <form id="proof-form"><label for="proof-file">${t('Screenshot or PDF (max 4 MB)')}</label><input id="proof-file" name="proof" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf" required>
     <button class="primary" type="submit" ${uploading ? 'disabled' : ''}>${uploading ? t('Uploading…') : t('Upload payment proof')}</button></form>
     <p class="small-note" role="status">${uploadMessage ? esc(uploadMessage) : o.proofCount ? t('Uploads received: {count}', {count: o.proofCount}) : ''}</p></section>`;
 }
@@ -124,9 +126,10 @@ async function load() {
   }
 }
 
+function updateTabs(){for(const b of root.querySelectorAll('[data-tab]')){const on=b.dataset.tab===activeTab;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;document.querySelector('#panel-'+b.dataset.tab).hidden=!on;}}
 root.addEventListener('click', async event => {
   const tab = event.target.closest('[data-tab]');
-  if (tab) { activeTab = tab.dataset.tab; render(); document.querySelector(`#tab-${activeTab}`)?.focus(); return; }
+  if (tab) { activeTab = tab.dataset.tab; updateTabs(); document.querySelector(`#tab-${activeTab}`)?.focus(); return; }
   const copy = event.target.closest('[data-copy]');
   if (copy) {
     try { await navigator.clipboard.writeText(copy.dataset.copy); const old = copy.textContent; copy.textContent = t('Copied'); setTimeout(() => { copy.textContent = old; }, 1500); }
@@ -138,14 +141,14 @@ root.addEventListener('keydown', event => {
   if (!tab || !['ArrowRight', 'ArrowLeft'].includes(event.key)) return;
   const ids = [...root.querySelectorAll('[data-tab]')].map(b => b.dataset.tab);
   activeTab = ids[(ids.indexOf(activeTab) + (event.key === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length];
-  render(); document.querySelector(`#tab-${activeTab}`)?.focus();
+  updateTabs(); document.querySelector(`#tab-${activeTab}`)?.focus();
 });
 root.addEventListener('submit', async event => {
   if (event.target.id !== 'proof-form') return;
   event.preventDefault();
   const file = event.target.elements.proof.files[0];
   if (!file) return;
-  if (file.size > 5 * 1024 * 1024) { uploadMessage = t('Please upload a file smaller than 5 MB.'); render(); return; }
+  if (file.size > 4 * 1024 * 1024) { uploadMessage = t('Please upload a file smaller than 4 MB.'); render(); return; }
   uploading = true; uploadMessage = ''; render();
   try {
     const body = new FormData(); body.append('proof', file);

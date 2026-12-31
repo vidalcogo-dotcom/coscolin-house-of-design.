@@ -31,7 +31,7 @@
         <div class="section-heading"><div><p class="eyebrow">Made for your day</p><h2 id="quick-picks-title">Browse by collection</h2></div></div>
         <div class="quick-pick-list">
           <button type="button" class="quick-pick" data-quick-filter="bags"><span>01</span><span>Bags &amp; totes</span><span aria-hidden="true">→</span></button>
-          <button type="button" class="quick-pick" data-quick-filter="charms"><span>02</span><span>Bag charms</span><span aria-hidden="true">→</span></button>
+          <button type="button" class="quick-pick" data-quick-filter="charms"><span>02</span><span>Charms &amp; Keychains</span><span aria-hidden="true">→</span></button>
           <button type="button" class="quick-pick" data-quick-filter="jewelry"><span>03</span><span>Jewelry</span><span aria-hidden="true">→</span></button>
         </div>
       </section>
@@ -44,10 +44,15 @@
         <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">All Items</button>
         <button type="button" class="filter-btn" data-filter="bags" aria-pressed="false">Bags &amp; Totes</button>
         <button type="button" class="filter-btn" data-filter="charms" aria-pressed="false">Charms &amp; Keychains</button>
-        <button type="button" class="filter-btn" data-filter="jewelry" aria-pressed="false">Jewelry</button>
+        <select id="jewelry-filter" class="filter-btn jewelry-filter" aria-label="Jewelry">
+          <option value="">Jewelry</option>
+          <option value="jewelry">All jewelry</option>
+          <option value="necklaces">Necklaces</option>
+          <option value="bracelets">Bracelets</option>
+        </select>
       <button type="button" class="filter-btn" data-filter="pouches" aria-pressed="false">Pouches</button>
-      <button type="button" class="filter-btn" data-filter="necklaces" aria-pressed="false">Necklaces</button>
-      <button type="button" class="filter-btn" data-filter="bracelets" aria-pressed="false">Bracelets</button>
+
+
       <button type="button" class="filter-btn" data-filter="christmas" aria-pressed="false">Christmas Decorations</button>
       </nav>
       <div class="catalog-grid" id="catalog" role="list" aria-label="Coscolin catalog"></div>
