@@ -46,3 +46,7 @@ dialog#product-dialog.storefront-product-dialog{inset:0;margin:auto;width:min(10
 .christmas-gift-feature{max-width:880px;margin:0 auto 2rem}
 .christmas-gift-feature[hidden]{display:none!important}
 .christmas-gift-feature img{display:block;width:100%;height:auto;max-height:640px;object-fit:contain}
+
+/* Shared jewellery dropdown for the storefront and mobile catalogue. */
+select.jewelry-filter{font-family:inherit;max-width:100%;padding-right:1.8rem;cursor:pointer;color-scheme:dark}
+select.jewelry-filter option{color:#222;background:#fff}

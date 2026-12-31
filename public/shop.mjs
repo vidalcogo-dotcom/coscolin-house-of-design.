@@ -12,7 +12,8 @@ const giftFeature=document.createElement('section');
 giftFeature.className='christmas-gift-feature';giftFeature.hidden=true;
 const giftImage=document.createElement('img');giftImage.src='/images/campaign/christmas-gift-box.webp';giftImage.alt='Coscolin Christmas gift box with small red and white, medium gold and green and large red and green decorations';giftImage.loading='lazy';giftFeature.append(giftImage);
 catalog.before(giftFeature);
-const updateGiftFeature=()=>{giftFeature.hidden=document.querySelector('.filter-btn.active')?.dataset.filter!=='christmas';};
+let activeFilter='all';
+const updateGiftFeature=()=>{giftFeature.hidden=activeFilter!=='christmas';};
 if(!document.querySelector('#product-dialog')){
  document.body.insertAdjacentHTML('beforeend',`<dialog id="product-dialog" class="storefront-product-dialog" aria-labelledby="product-dialog-title"><button class="product-dialog-close" data-close="product-dialog" aria-label="Close product">&times;</button><div id="product-detail"><figure class="product-detail-image"><img id="product-dialog-image" alt=""><div class="product-dialog-gallery" id="product-dialog-gallery" hidden></div></figure><div class="product-detail-copy"><p class="campaign-kicker eyebrow" id="product-dialog-category"></p><h2 id="product-dialog-title"></h2><p class="product-detail-desc" id="product-dialog-description"></p><strong class="product-detail-price" id="product-dialog-price"></strong><button class="add-btn primary-button" type="button" id="product-dialog-add" data-add=""></button></div></div></dialog>`);
 }
@@ -27,7 +28,7 @@ const buyLabel=id=>availability[id]===undefined?t('Add to bag'):availability[id]
 function renderCatalog(){
  catalog.replaceChildren();
  for(const p of products){
- const card=document.createElement('article');card.className='product-card';card.dataset.category=p.category;
+ const card=document.createElement('article');card.className='product-card';card.dataset.category=p.category;card.dataset.productId=p.id;
  const image=productDialog
   ?`<button class="image-wrapper product-image-button" type="button" data-product-view="${p.id}" aria-label="${t('View {name}',{name:t(p.name)})}"><img${photoClass(p,p.image)} src="${p.image}" alt="${t(p.name)}" loading="lazy"></button>`
   :`<div class="image-wrapper${p.gallery?' has-second-photo':''}"><img src="${p.image}" alt="${t(p.name)}" loading="lazy">${p.gallery?`<img class="second-photo" src="${p.gallery[1]}" alt="" loading="lazy">`:''}</div>`;
@@ -72,10 +73,21 @@ function updateProductDialog(){
  note.textContent=availability[product.id]===undefined?'':availability[product.id]?t('In stock – ready to ship'):t('Pre-order – made for you, ships in about {weeks} weeks',{weeks:shop.preorderWeeks});
 }
 renderCatalog();updateGiftFeature();
-for(const button of document.querySelectorAll('.filter-btn'))button.addEventListener('click',()=>{
- document.querySelectorAll('.filter-btn').forEach(b=>{const active=b===button;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
- document.querySelectorAll('.product-card').forEach(card=>card.classList.toggle('hidden',!matchesCategory(button.dataset.filter,card.dataset.category)));updateGiftFeature();
-});
+const jewelryFilter=document.querySelector('#jewelry-filter');
+const jewelryCategories=['jewelry','necklaces','bracelets'];
+function applyCategoryFilter(filter){
+ activeFilter=filter;
+ for(const button of document.querySelectorAll('button.filter-btn')){
+  const active=button.dataset.filter===filter;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));
+ }
+ if(jewelryFilter){
+  const active=jewelryCategories.includes(filter);jewelryFilter.value=active?filter:'';jewelryFilter.classList.toggle('active',active);
+ }
+ for(const card of document.querySelectorAll('.product-card'))card.classList.toggle('hidden',!matchesCategory(filter,card.dataset.category));
+ updateGiftFeature();
+}
+for(const button of document.querySelectorAll('button.filter-btn'))button.addEventListener('click',()=>applyCategoryFilter(button.dataset.filter));
+jewelryFilter?.addEventListener('change',()=>applyCategoryFilter(jewelryFilter.value||'jewelry'));
 let items=[];let busy=false;let vipSending=false;
 const vipForm=document.querySelector("#vip-form");
 const vipSubmit=document.querySelector("#vip-submit");
@@ -117,16 +129,14 @@ document.querySelector('#chat-form').addEventListener('submit',async event=>{
 
 window.addEventListener('languagechange',()=>{
  renderCatalog();
- const filter=document.querySelector('.filter-btn.active')?.dataset.filter||'all';
- document.querySelectorAll('.product-card').forEach(card=>card.classList.toggle('hidden',!matchesCategory(filter,card.dataset.category)));
+ applyCategoryFilter(activeFilter);
  renderBag({items,total:items.reduce((sum,p)=>sum+p.price*p.quantity,0)});
  updateProductDialog();
  status.textContent='';
 });
 window.addEventListener('currencychange',()=>{
  renderCatalog();
- const filter=document.querySelector('.filter-btn.active')?.dataset.filter||'all';
- document.querySelectorAll('.product-card').forEach(card=>card.classList.toggle('hidden',!matchesCategory(filter,card.dataset.category)));
+ applyCategoryFilter(activeFilter);
  renderBag({items,total:items.reduce((sum,p)=>sum+p.price*p.quantity,0)});
  updateProductDialog();
 });
