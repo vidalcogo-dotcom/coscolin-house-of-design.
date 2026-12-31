@@ -242,6 +242,18 @@
     .chat-launcher {position:fixed;bottom:1.3rem;right:1.3rem;background:#394631;color:white;border:1px solid #68755e;padding:1rem 1.3rem;box-shadow:0 5px 20px #2223;z-index:3;}.chat-launcher span {margin-left:1rem;}#chat-dialog {height:min(680px,100dvh);margin:auto 1rem 1rem auto;display:none;}#chat-dialog[open] {display:flex;flex-direction:column;}#messages {flex:1;overflow:auto;padding:.5rem 0;}.message {padding:1rem;background:#e7e3d9;margin-bottom:.8rem;white-space:pre-wrap;font-size:.95rem;}.message.user {background:#dbe1d2;margin-left:2rem;}#chat-form label {font-size:.8rem;display:block;margin-bottom:.5rem;}.chat-entry {display:flex;gap:.5rem;}.chat-entry input {min-width:0;flex:1;padding:.8rem;border:1px solid var(--card-border);background:#fff;}
     @media(max-width:700px){header.brand-header {padding:1rem;}.brand-logo-container {max-width:155px;}.shop-nav {gap:.6rem;}.shop-nav a {display:none;}.hero-layout {grid-template-columns:1fr;}.hero-intro {padding:2rem;}.campaign-image {max-height:620px;}.campaign-copy h2 {font-size:2rem;}.editorial {grid-template-columns:1fr 1fr;gap:.75rem;}.editorial>div {grid-column:1/-1;}.editorial img {height:340px;}.catalog-grid {gap:1.2rem;}.image-wrapper {height:420px;}footer {display:block;}footer span {display:block;margin-top:.5rem;}#chat-dialog {margin:auto 0 0 auto;}}
     @media(prefers-reduced-motion:reduce){* {transition:none!important;scroll-behavior:auto!important;}}
+    /* Keep nested category menus inside the viewport on small screens. */
+    .filter-container.category-menu { flex-wrap:wrap; overflow:visible; align-items:flex-start; justify-content:center; }
+    .category-menu .category-group { position:relative; }
+    .category-menu summary.filter-btn { list-style:none; display:flex; align-items:center; justify-content:space-between; gap:.6rem; }
+    .category-menu summary::-webkit-details-marker { display:none; }
+    .category-menu summary::after { content:"▾"; }
+    .category-menu details[open] > summary::after { content:"▴"; }
+    .category-menu .category-submenu { display:grid; gap:.35rem; padding:.5rem; min-width:10rem; border:1px solid var(--card-border); border-radius:8px; margin-top:.35rem; }
+    .category-menu .category-submenu .filter-btn { width:100%; text-align:left; white-space:normal; }
+    .category-menu .category-nested .category-submenu { min-width:0; margin-left:.45rem; }
+    .category-menu details:has(.filter-btn.active) > summary { border-color:var(--text-main); font-weight:600; }
+    #catalog-empty { text-align:center; padding:2rem 0; color:var(--text-muted); }
   </style>
   <link rel="preload" href="/fonts/parisienne.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="/landing.css">
@@ -274,18 +286,39 @@
   <div class="container" id="collections">
 
     <!-- Filter Buttons -->
-    <nav class="filter-container" aria-label="Filter collections">
+    <nav class="filter-container category-menu" aria-label="Filter collections">
       <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">All Items</button>
-      <button type="button" class="filter-btn" data-filter="bags" aria-pressed="false">Bags &amp; Totes</button>
-      <button type="button" class="filter-btn" data-filter="charms" aria-pressed="false">Charms &amp; Keychains</button>
-      <button type="button" class="filter-btn" data-filter="jewelry" aria-pressed="false">Jewelry</button>
+      <button type="button" class="filter-btn" data-filter="bags" aria-pressed="false">Bags</button>
+      <details class="category-group">
+        <summary class="filter-btn" data-filter="jewelry">Jewelry</summary>
+        <div class="category-submenu">
+          <button type="button" class="filter-btn" data-filter="necklaces" aria-pressed="false">Necklaces</button>
+          <button type="button" class="filter-btn" data-filter="bracelets" aria-pressed="false">Bracelets</button>
+          <button type="button" class="filter-btn" data-filter="charms" aria-pressed="false">Charms &amp; Keychains</button>
+        </div>
+      </details>
       <button type="button" class="filter-btn" data-filter="pouches" aria-pressed="false">Pouches</button>
-      <button type="button" class="filter-btn" data-filter="necklaces" aria-pressed="false">Necklaces</button>
-      <button type="button" class="filter-btn" data-filter="bracelets" aria-pressed="false">Bracelets</button>
-      <button type="button" class="filter-btn" data-filter="christmas" aria-pressed="false">Christmas Decorations</button>
+      <details class="category-group">
+        <summary class="filter-btn" data-filter="home">Home</summary>
+        <div class="category-submenu">
+          <button type="button" class="filter-btn" data-filter="christmas" aria-pressed="false">Festive Decorations</button>
+          <button type="button" class="filter-btn" data-filter="pillows" aria-pressed="false">Pillows</button>
+          <button type="button" class="filter-btn" data-filter="coasters" aria-pressed="false">Coasters</button>
+          <details class="category-group category-nested">
+            <summary class="filter-btn" data-filter="lamps">Lamps</summary>
+            <div class="category-submenu">
+              <button type="button" class="filter-btn" data-filter="floor-lamps" aria-pressed="false">Floor lamps</button>
+              <button type="button" class="filter-btn" data-filter="table-lamps" aria-pressed="false">Table lamps</button>
+              <button type="button" class="filter-btn" data-filter="ceiling-lamps" aria-pressed="false">Ceiling lamps</button>
+            </div>
+          </details>
+          <button type="button" class="filter-btn" data-filter="slippers" aria-pressed="false">House slippers</button>
+        </div>
+      </details>
     </nav>
 
     <p class="price-note">Bag charms from RM 48 · Jewelry from RM 35 · Bags up to RM 245</p>
+    <p id="catalog-empty" role="status" hidden></p>
     <main class="catalog-grid" id="catalog" aria-label="Coscolin catalog"></main>
     <section class="editorial" aria-labelledby="style-title"><div><p class="campaign-kicker">Worn your way</p><h2 id="style-title">Small details.<br>Personal stories.</h2><p>Clip a charm at the waist. Take an olive utility bag into the city. Make each piece part of your day.</p><a href="#collections" class="campaign-link">Find your everyday piece &uarr;</a></div><img src="/images/lady-charm.jpg" loading="lazy" alt="Woman wearing the black and white braided waist charm in a sunlit studio"><img src="/images/military-bag.jpg" loading="lazy" alt="Man carrying an olive military utility bag beside a geometric wall in daylight"></section>
     <section class="designer" aria-labelledby="designer-title">

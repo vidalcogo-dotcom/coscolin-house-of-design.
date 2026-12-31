@@ -40,16 +40,37 @@
 
     <section class="app-catalog-screen" id="app-catalog-screen" aria-labelledby="app-catalog-title">
       <div class="catalog-heading"><p class="eyebrow">The collection</p><h1 id="app-catalog-title">Find your piece.</h1><p>Explore the full collection, with prices in your selected currency.</p></div>
-      <nav class="filter-container" aria-label="Filter collections">
+      <nav class="filter-container category-menu" aria-label="Filter collections">
         <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">All Items</button>
-        <button type="button" class="filter-btn" data-filter="bags" aria-pressed="false">Bags &amp; Totes</button>
-        <button type="button" class="filter-btn" data-filter="charms" aria-pressed="false">Charms &amp; Keychains</button>
-        <button type="button" class="filter-btn" data-filter="jewelry" aria-pressed="false">Jewelry</button>
-      <button type="button" class="filter-btn" data-filter="pouches" aria-pressed="false">Pouches</button>
-      <button type="button" class="filter-btn" data-filter="necklaces" aria-pressed="false">Necklaces</button>
-      <button type="button" class="filter-btn" data-filter="bracelets" aria-pressed="false">Bracelets</button>
-      <button type="button" class="filter-btn" data-filter="christmas" aria-pressed="false">Christmas Decorations</button>
+        <button type="button" class="filter-btn" data-filter="bags" aria-pressed="false">Bags</button>
+        <details class="category-group">
+          <summary class="filter-btn" data-filter="jewelry">Jewelry</summary>
+          <div class="category-submenu">
+            <button type="button" class="filter-btn" data-filter="necklaces" aria-pressed="false">Necklaces</button>
+            <button type="button" class="filter-btn" data-filter="bracelets" aria-pressed="false">Bracelets</button>
+            <button type="button" class="filter-btn" data-filter="charms" aria-pressed="false">Charms &amp; Keychains</button>
+          </div>
+        </details>
+        <button type="button" class="filter-btn" data-filter="pouches" aria-pressed="false">Pouches</button>
+        <details class="category-group">
+          <summary class="filter-btn" data-filter="home">Home</summary>
+          <div class="category-submenu">
+            <button type="button" class="filter-btn" data-filter="christmas" aria-pressed="false">Festive Decorations</button>
+            <button type="button" class="filter-btn" data-filter="pillows" aria-pressed="false">Pillows</button>
+            <button type="button" class="filter-btn" data-filter="coasters" aria-pressed="false">Coasters</button>
+            <details class="category-group category-nested">
+              <summary class="filter-btn" data-filter="lamps">Lamps</summary>
+              <div class="category-submenu">
+                <button type="button" class="filter-btn" data-filter="floor-lamps" aria-pressed="false">Floor lamps</button>
+                <button type="button" class="filter-btn" data-filter="table-lamps" aria-pressed="false">Table lamps</button>
+                <button type="button" class="filter-btn" data-filter="ceiling-lamps" aria-pressed="false">Ceiling lamps</button>
+              </div>
+            </details>
+            <button type="button" class="filter-btn" data-filter="slippers" aria-pressed="false">House slippers</button>
+          </div>
+        </details>
       </nav>
+      <p id="catalog-empty" role="status" hidden></p>
       <div class="catalog-grid" id="catalog" role="list" aria-label="Coscolin catalog"></div>
     </section>
   </main>

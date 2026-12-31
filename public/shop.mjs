@@ -11,8 +11,17 @@ if(!document.querySelector('#product-dialog')){
 const productDialog=document.querySelector('#product-dialog');
 const productDialogAdd=document.querySelector('#product-dialog-add');
 productDialog.setAttribute('data-i18n-skip','');
-const categoryLabels={bags:'Bags & totes',charms:'Charms & Keychains',jewelry:'Jewelry',pouches:'Pouches',necklaces:'Necklaces',bracelets:'Bracelets',christmas:'Christmas Decorations'};
-const matchesCategory=(filter,category)=>filter==='all'||filter===category||(filter==='jewelry'&&['necklaces','bracelets'].includes(category));
+const categoryLabels={bags:'Bags & totes',charms:'Charms & Keychains',jewelry:'Jewelry',pouches:'Pouches',necklaces:'Necklaces',bracelets:'Bracelets',christmas:'Festive Decorations',pillows:'Pillows',coasters:'Coasters',lamps:'Lamps','floor-lamps':'Floor lamps','table-lamps':'Table lamps','ceiling-lamps':'Ceiling lamps',slippers:'House slippers'};
+const lampCategories=['floor-lamps','table-lamps','ceiling-lamps'];
+const categoryGroups={jewelry:['necklaces','bracelets','charms'],home:['christmas','pillows','coasters','lamps',...lampCategories,'slippers'],lamps:lampCategories};
+const matchesCategory=(filter,category)=>filter==='all'||filter===category||categoryGroups[filter]?.includes(category)===true;
+function applyCategoryFilter(filter){
+ const cards=[...document.querySelectorAll('.product-card')];
+ let visible=0;
+ for(const card of cards){const match=matchesCategory(filter,card.dataset.category);card.classList.toggle('hidden',!match);if(match)visible++;}
+ const empty=document.querySelector('#catalog-empty');
+ if(empty){empty.hidden=visible>0;empty.textContent=visible?'':t('No products in this category yet.');}
+}
 let selectedProduct=null;
 let availability={};
 const buyLabel=id=>availability[id]===undefined?t('Add to bag'):availability[id]?t('Add to bag'):t('Pre-order');
@@ -65,8 +74,12 @@ function updateProductDialog(){
 }
 renderCatalog();
 for(const button of document.querySelectorAll('.filter-btn'))button.addEventListener('click',()=>{
- document.querySelectorAll('.filter-btn').forEach(b=>{const active=b===button;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
- document.querySelectorAll('.product-card').forEach(card=>card.classList.toggle('hidden',!matchesCategory(button.dataset.filter,card.dataset.category)));
+ document.querySelectorAll('.filter-btn').forEach(b=>{const active=b===button;b.classList.toggle('active',active);if(b.tagName==='BUTTON')b.setAttribute('aria-pressed',String(active));});
+ applyCategoryFilter(button.dataset.filter);
+ if(button.tagName==='SUMMARY'){
+  const group=button.parentElement;
+  for(const sibling of group.parentElement.children){if(sibling!==group&&sibling.matches('details'))sibling.open=false;}
+ }
 });
 let items=[];let busy=false;let vipSending=false;
 const vipForm=document.querySelector("#vip-form");
@@ -110,7 +123,7 @@ document.querySelector('#chat-form').addEventListener('submit',async event=>{
 window.addEventListener('languagechange',()=>{
  renderCatalog();
  const filter=document.querySelector('.filter-btn.active')?.dataset.filter||'all';
- document.querySelectorAll('.product-card').forEach(card=>card.classList.toggle('hidden',!matchesCategory(filter,card.dataset.category)));
+ applyCategoryFilter(filter);
  renderBag({items,total:items.reduce((sum,p)=>sum+p.price*p.quantity,0)});
  updateProductDialog();
  status.textContent='';
@@ -118,7 +131,7 @@ window.addEventListener('languagechange',()=>{
 window.addEventListener('currencychange',()=>{
  renderCatalog();
  const filter=document.querySelector('.filter-btn.active')?.dataset.filter||'all';
- document.querySelectorAll('.product-card').forEach(card=>card.classList.toggle('hidden',!matchesCategory(filter,card.dataset.category)));
+ applyCategoryFilter(filter);
  renderBag({items,total:items.reduce((sum,p)=>sum+p.price*p.quantity,0)});
  updateProductDialog();
 });

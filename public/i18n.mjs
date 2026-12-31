@@ -311,7 +311,9 @@ const spanish = {
   "Show photo {number}": "Mostrar foto {number}"
 };
 Object.assign(translations, {"Charms & Keychains":"吊飾與鑰匙圈","Pouches":"收納小包","Necklaces":"項鍊","Bracelets":"手鍊","Christmas Decorations":"聖誕裝飾","Price on request":"價格請洽詢","View photos":"查看照片"}, orderZh);
-Object.assign(spanish, {"Charms & Keychains":"Colgantes y llaveros","Pouches":"Estuches","Necklaces":"Collares","Bracelets":"Pulseras","Christmas Decorations":"Decoraciones navideñas","Price on request":"Precio a consultar","View photos":"Ver fotos"}, orderEs);
+Object.assign(spanish, {"Charms & Keychains":"Amuletos / Llaveros","Pouches":"Neceseres","Necklaces":"Collares","Bracelets":"Pulseras","Christmas Decorations":"Decoraciones navideñas","Price on request":"Precio a consultar","View photos":"Ver fotos"}, orderEs);
+Object.assign(translations, {"Bags":"包袋","Home":"家居","Festive Decorations":"節慶裝飾","Pillows":"枕頭","Coasters":"杯墊","Lamps":"燈具","Floor lamps":"落地燈","Table lamps":"桌燈","Ceiling lamps":"吸頂燈","House slippers":"室內拖鞋","No products in this category yet.":"此分類暫無商品。"});
+Object.assign(spanish, {"Bags":"Bolsos","Home":"Casa","Festive Decorations":"Decoraciones festivas","Pillows":"Almohadas","Coasters":"Posavasos","Lamps":"Lámparas","Floor lamps":"De pie","Table lamps":"De mesa","Ceiling lamps":"De techo","House slippers":"Zapatillas de casa","No products in this category yet.":"Todavía no hay productos en esta categoría."});
 let language = 'es';
 try { const saved = localStorage.getItem('coscolin-language'); if (['en', 'es', 'zh-Hant'].includes(saved)) language = saved; } catch {}
 export const getLanguage = () => language;
