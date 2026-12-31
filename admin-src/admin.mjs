@@ -5,8 +5,8 @@ const root = document.querySelector('#admin-root');
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = sen => `RM ${(sen / 100).toFixed(2)}`;
 const when = iso => iso ? new Intl.DateTimeFormat('en-MY', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso)) : '';
-const STATUS = { awaiting_payment: 'Awaiting payment', proof_uploaded: 'Proof uploaded – check it', paid: 'Paid', shipped: 'Shipped', cancelled: 'Cancelled' };
-const FILTERS = [['open', 'To do'], ['proof_uploaded', 'Proof uploaded'], ['awaiting_payment', 'Awaiting payment'], ['paid', 'Paid'], ['shipped', 'Shipped'], ['cancelled', 'Cancelled'], ['all', 'All'], ['stock', 'Stock']];
+const STATUS = { awaiting_payment: 'Awaiting payment', proof_uploaded: 'Proof uploaded – check it', payment_rejected: 'Proof rejected – awaiting corrected receipt', paid: 'Paid', shipped: 'Shipped', cancelled: 'Cancelled' };
+const FILTERS = [['open', 'To do'], ['proof_uploaded', 'Proof uploaded'], ['payment_rejected','Proof rejected'], ['awaiting_payment', 'Awaiting payment'], ['paid', 'Paid'], ['shipped', 'Shipped'], ['cancelled', 'Cancelled'], ['all', 'All'], ['stock', 'Stock']];
 let filter = 'open';
 let message = '';
 
@@ -24,7 +24,7 @@ function showLogin(note = '') {
     <form id="login-form"><label>Email<input name="email" type="email" autocomplete="username" required></label>
     <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
     <button class="primary" type="submit">Log in</button></form>
-    <p><button type="button" class="copy-btn" id="forgot">Forgot password?</button></p>
+    <p><button type="button" class="copy-btn" id="forgot">Forgot password?</button></p><p class="small-note">First time? Your owner account must be invited and assigned the admin role. A password reset works only after the account exists.</p>
     <p class="admin-msg" role="status">${esc(note)}</p></section>`;
 }
 
@@ -52,10 +52,10 @@ function orderCard(o) {
   const fee = o.deliveryFeeSen === null ? 'Not set yet' : `${money(o.deliveryFeeSen)} · ${o.deliveryPaid ? 'paid' : 'unpaid'}`;
   const proofs = o.proofs.length ? o.proofs.map((p, n) => `<button type="button" class="btn" data-proof="${p.id}">View proof ${n + 1}</button>`).join(' ') : '<span class="small-note">No proof uploaded yet</span>';
   const feeText = o.deliveryFeeSen ? `Hi ${o.customerName}, this is Vidal from Coscolin. The delivery fee for order ${o.number} is ${money(o.deliveryFeeSen)}. Please pay with reference ${o.number} and upload the screenshot here: ${orderLink(o)}` : `Hi ${o.customerName}, this is Vidal from Coscolin about your order ${o.number}: ${orderLink(o)}`;
-  const canPay = ['awaiting_payment', 'proof_uploaded', 'cancelled'].includes(o.status);
+  const canPay = ['awaiting_payment', 'payment_rejected', 'proof_uploaded', 'cancelled'].includes(o.status);
   return `<article class="admin-order ${needsAction ? 'needs-action' : ''}" data-id="${o.id}">
     <header><h2>${esc(o.number)} · ${esc(o.customerName)}</h2><p class="status-pill status-${o.status}">${esc(STATUS[o.status])}</p></header>
-    <p class="small-note">Placed ${when(o.createdAt)}${o.status === 'awaiting_payment' ? ` · pay by ${when(o.expiresAt)}` : ''}${o.paidAt ? ` · paid ${when(o.paidAt)}` : ''}${o.shippedAt ? ` · shipped ${when(o.shippedAt)}` : ''}${o.cancelledAt ? ` · cancelled ${when(o.cancelledAt)}` : ''} · language ${esc(o.language)}</p>
+    <p class="small-note">Placed ${when(o.createdAt)}${['awaiting_payment','payment_rejected'].includes(o.status) ? ` · pay by ${when(o.expiresAt)}` : ''}${o.paidAt ? ` · paid ${when(o.paidAt)}` : ''}${o.shippedAt ? ` · shipped ${when(o.shippedAt)}` : ''}${o.cancelledAt ? ` · cancelled ${when(o.cancelledAt)}` : ''} · language ${esc(o.language)}</p>
     <div class="admin-cols">
       <div><h3>Customer</h3><p>${esc(o.customerName)}</p><p><a href="mailto:${esc(o.email)}?subject=${encodeURIComponent(`Your Coscolin order ${o.number}`)}">${esc(o.email)}</a></p><p>${esc(o.phone)}</p>
         <h3>Delivery – ${o.deliveryMethod === 'overseas' ? 'Overseas' : 'Malaysia (Lalamove/Grab)'}</h3><p>${esc(o.address)}</p>${o.notes ? `<h3>Customer notes</h3><p>${esc(o.notes)}</p>` : ''}</div>
@@ -64,11 +64,11 @@ function orderCard(o) {
         <h3>Payment proof</h3><div class="action-row">${proofs}</div></div>
     </div>
     <div class="admin-actions">
-      <div class="action-row">${canPay ? `<button class="btn primary-btn" data-action="mark_paid">${o.status === 'cancelled' ? 'Late payment: mark items paid' : 'Mark items paid'}</button>` : ''}
+      <div class="action-row">${o.status==='proof_uploaded'?'<button class="btn danger" data-action="reject_proof">Reject proof</button>':''}${canPay ? `<button class="btn primary-btn" data-action="mark_paid">${o.status === 'cancelled' ? 'Late payment: mark items paid' : 'Mark items paid'}</button>` : ''}
         <a class="btn wa" href="${waLink(o, feeText)}" target="_blank" rel="noopener">WhatsApp customer</a>
         <button class="btn" data-copy="${esc(orderLink(o))}">Copy customer link</button>
-        ${['awaiting_payment', 'proof_uploaded', 'paid'].includes(o.status) ? '<button class="btn danger" data-action="cancel">Cancel order</button>' : ''}</div>
-      ${o.status !== 'cancelled' ? `<div class="action-row"><label class="small-note" for="fee-${o.id}">Delivery fee (RM)</label><input type="number" id="fee-${o.id}" min="0" max="5000" step="0.01" inputmode="decimal" value="${o.deliveryFeeSen === null ? '' : (o.deliveryFeeSen / 100).toFixed(2)}" placeholder="${o.deliveryMethod === 'overseas' ? 'from 20.00' : 'e.g. 12.00'}"><button class="btn" data-action="set_delivery_fee">Save fee</button>${o.deliveryFeeSen && !o.deliveryPaid ? '<button class="btn primary-btn" data-action="mark_delivery_paid">Mark delivery paid</button>' : ''}</div>` : ''}
+        ${['awaiting_payment','payment_rejected','proof_uploaded'].includes(o.status) ? '<button class="btn danger" data-action="cancel">Cancel order</button>' : ''}</div>
+      ${!['cancelled','shipped'].includes(o.status) ? `<div class="action-row"><label class="small-note" for="fee-${o.id}">Delivery fee (RM)</label><input type="number" id="fee-${o.id}" min="0" max="5000" step="0.01" inputmode="decimal" value="${o.deliveryFeeSen === null ? '' : (o.deliveryFeeSen / 100).toFixed(2)}" placeholder="${o.deliveryMethod === 'overseas' ? 'from 20.00' : 'e.g. 12.00'}"><button class="btn" data-action="set_delivery_fee">Save fee</button>${o.status==='paid' && o.deliveryFeeSen && !o.deliveryPaid ? '<button class="btn primary-btn" data-action="mark_delivery_paid">Mark delivery paid</button>' : ''}</div>` : ''}
       ${['paid', 'shipped'].includes(o.status) ? `<div class="action-row"><label class="small-note" for="track-${o.id}">Courier / tracking</label><input type="text" id="track-${o.id}" maxlength="300" value="${esc(o.trackingInfo)}" placeholder="e.g. Lalamove, driver Ali 012…"><button class="btn primary-btn" data-action="mark_shipped">${o.status === 'shipped' ? 'Update tracking' : 'Mark shipped'}</button></div>` : ''}
       <div class="action-row"><label class="small-note" for="note-${o.id}">Private note</label><input type="text" id="note-${o.id}" maxlength="2000" value="${esc(o.adminNote)}"><button class="btn" data-action="note">Save note</button></div>
     </div></article>`;
@@ -102,7 +102,7 @@ root.addEventListener('click', async event => {
   if (event.target.id === 'forgot') {
     const email = root.querySelector('[name=email]')?.value;
     if (!email) { root.querySelector('.admin-msg').textContent = 'Enter your email first.'; return; }
-    try { await requestPasswordRecovery(email); root.querySelector('.admin-msg').textContent = 'Check your email for a reset link.'; }
+    try { await requestPasswordRecovery(email); root.querySelector('.admin-msg').textContent = 'If your account has been invited, check your email for a reset link, including spam. If no account exists, an owner invitation is required first.'; }
     catch (error) { root.querySelector('.admin-msg').textContent = error.message; }
     return;
   }
@@ -122,9 +122,15 @@ root.addEventListener('click', async event => {
   const button = event.target.closest('[data-action]');
   if (!button) return;
   const card = button.closest('[data-id]'), id = card.dataset.id, action = button.dataset.action;
-  if (action === 'cancel' && !confirm('Cancel this order? Reserved stock goes back to the shop.')) return;
+  if (action === 'cancel' && !confirm('Confirm that no money was received. Cancel this order and return reserved stock?')) return;
   if (action === 'mark_paid' && !confirm('Have you checked your bank, TNG or Wise app and found this payment?')) return;
+  if (action === 'reject_proof' && !confirm('Reject this receipt? The customer will see that another proof is required and receive a new 24-hour payment window.')) return;
+  if (action === 'mark_delivery_paid' && !confirm('Have you verified the delivery payment in your bank or wallet?')) return;
+  if (action === 'mark_shipped' && !confirm('All pieces, including pre-orders, are ready to dispatch and all payment is confirmed?')) return;
   const body = { action };
+  if (action==='mark_paid'||action==='mark_delivery_paid') body.confirmPayment=true;
+  if (action==='cancel') body.confirmUnpaid=true;
+  if (action==='mark_shipped') body.ready=true;
   if (action === 'set_delivery_fee') body.fee = card.querySelector(`#fee-${id}`).value;
   if (action === 'mark_shipped') body.tracking = card.querySelector(`#track-${id}`).value;
   if (action === 'note') body.note = card.querySelector(`#note-${id}`).value;
@@ -146,7 +152,7 @@ root.addEventListener('submit', async event => {
   }
   if (event.target.id === 'stock-form') {
     event.preventDefault();
-    const stock = Object.fromEntries([...new FormData(event.target)].map(([k, v]) => [k, Number(v)]));
+    const stock = Object.fromEntries([...new FormData(event.target)].map(([k, v]) => [k, String(v).trim()===''?null:Number(v)]));
     try { await api('/api/admin/stock', { method: 'POST', body: JSON.stringify({ stock }) }); message = 'Stock saved.'; }
     catch (error) { message = error.message; }
     await renderStock();
@@ -176,5 +182,5 @@ async function start() {
     if (result?.type === 'invite') return showSetPassword('Welcome – choose your password', password => acceptInvite(result.token, password));
     if (result?.type === 'recovery') return showSetPassword('Choose a new password', password => updateUser({ password }));
   } catch (error) { return showLogin(error.message || 'This link has expired.'); }
-  await start();
+  try { await start(); } catch { showLogin('Login service is not available. Please try again later.'); }
 })();

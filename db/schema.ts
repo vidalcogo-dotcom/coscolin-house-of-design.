@@ -14,7 +14,7 @@ export const productStock = pgTable('product_stock', {
  updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
 
-// Status: awaiting_payment → proof_uploaded → paid → shipped, or cancelled.
+// Status: awaiting_payment → proof_uploaded → paid → shipped; proof rejection reopens payment; or cancelled.
 export const orders = pgTable('orders', {
  id: serial('id').primaryKey(),
  accessToken: text('access_token').notNull().unique(),

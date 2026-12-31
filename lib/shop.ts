@@ -4,6 +4,8 @@ import { db } from '../db/index.js';
 import { orderItems, orders, paymentProofs, productStock } from '../db/schema.js';
 import { products } from '../public/catalog.mjs';
 
+import { dueAmount } from './checkout-rules.mjs';
+
 export type Db = typeof db;
 export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
 
@@ -23,7 +25,7 @@ export async function stockMap(conn: Db | Tx = db) {
 
 /** Return reserved ready-to-ship units to stock (used when an order is cancelled). */
 export async function restoreStock(tx: Tx, orderId: number) {
- const items = await tx.select().from(orderItems).where(eq(orderItems.orderId, orderId));
+ const items = await tx.select().from(orderItems).where(eq(orderItems.orderId, orderId)).orderBy(orderItems.productId);
  for (const item of items) {
   if (item.readyQuantity <= 0) continue;
   await tx.insert(productStock).values({ productId: item.productId, stock: item.readyQuantity })
@@ -43,9 +45,7 @@ export async function loadOrder(where: ReturnType<typeof eq>) {
 export function describeOrder({ order, items, proofs }: NonNullable<Awaited<ReturnType<typeof loadOrder>>>, admin = false) {
  const product = (id: string) => products.find(p => p.id === id);
  const deliveryFeeSen = order.deliveryFeeSen;
- const itemsPaid = ['paid', 'shipped'].includes(order.status);
- const dueSen = order.status === 'cancelled' ? 0
-  : (itemsPaid ? 0 : order.subtotalSen) + (deliveryFeeSen && !order.deliveryPaid ? deliveryFeeSen : 0);
+ const dueSen = dueAmount(order);
  const base = {
   number: orderNumber(order.id),
   status: order.status,
@@ -76,10 +76,10 @@ export async function notify(req: Request, formName: string, fields: Record<stri
 }
 
 /** Cancels an order once (only from the given statuses) and puts its reserved stock back. */
-export async function cancelOrder(id: number, fromStatuses: string[]) {
+export async function cancelOrder(id: number, fromStatuses: string[], expiredOnly = false) {
  return db.transaction(async tx => {
   const [cancelled] = await tx.update(orders).set({ status: 'cancelled', cancelledAt: new Date() })
-   .where(sql`${orders.id} = ${id} and ${orders.status} in (${sql.join(fromStatuses.map(s => sql`${s}`), sql`, `)})`)
+   .where(sql`${orders.id} = ${id} and ${orders.status} in (${sql.join(fromStatuses.map(s => sql`${s}`), sql`, `)}) ${expiredOnly ? sql`and ${orders.expiresAt} < now()` : sql``}`)
    .returning({ id: orders.id });
   if (!cancelled) return false;
   await restoreStock(tx, id);
@@ -90,8 +90,8 @@ export async function cancelOrder(id: number, fromStatuses: string[]) {
 /** Cancels every unpaid order past its payment deadline. */
 export async function expireOverdueOrders() {
  const overdue = await db.select({ id: orders.id }).from(orders)
-  .where(sql`${orders.status} = 'awaiting_payment' and ${orders.expiresAt} < now()`);
+  .where(sql`${orders.status} in ('awaiting_payment','payment_rejected') and ${orders.expiresAt} < now()`);
  let count = 0;
- for (const { id } of overdue) if (await cancelOrder(id, ['awaiting_payment'])) count++;
+ for (const { id } of overdue) if (await cancelOrder(id, ['awaiting_payment','payment_rejected'],true)) count++;
  return count;
 }

@@ -4,6 +4,8 @@ import {products as purchasableProducts, campaignProducts} from './catalog.mjs';
 const products=[...purchasableProducts,...campaignProducts];
 import {formatMoney, formatBaseMoney} from './currency.mjs';
 const money=formatMoney;
+const localReview=['localhost','127.0.0.1','::1'].includes(location.hostname);
+const showPrice=p=>p.catalogOnly?(localReview&&Number.isFinite(p.price)?money(p.price)+' (proposed)':t('Price on request')):money(p.price);
 const catalog=document.querySelector('#catalog');
 if(!document.querySelector('#product-dialog')){
  document.body.insertAdjacentHTML('beforeend',`<dialog id="product-dialog" class="storefront-product-dialog" aria-labelledby="product-dialog-title"><button class="product-dialog-close" data-close="product-dialog" aria-label="Close product">&times;</button><div id="product-detail"><figure class="product-detail-image"><img id="product-dialog-image" alt=""><div class="product-dialog-gallery" id="product-dialog-gallery" hidden></div></figure><div class="product-detail-copy"><p class="campaign-kicker eyebrow" id="product-dialog-category"></p><h2 id="product-dialog-title"></h2><p class="product-detail-desc" id="product-dialog-description"></p><strong class="product-detail-price" id="product-dialog-price"></strong><button class="add-btn primary-button" type="button" id="product-dialog-add" data-add=""></button></div></div></dialog>`);
@@ -11,7 +13,7 @@ if(!document.querySelector('#product-dialog')){
 const productDialog=document.querySelector('#product-dialog');
 const productDialogAdd=document.querySelector('#product-dialog-add');
 productDialog.setAttribute('data-i18n-skip','');
-const categoryLabels={bags:'Bags & totes',charms:'Charms & Keychains',jewelry:'Jewelry',pouches:'Pouches',necklaces:'Necklaces',bracelets:'Bracelets',christmas:'Christmas Decorations'};
+const categoryLabels={bags:'Bags & totes',charms:'Charms & Keychains',jewelry:'Jewelry',pouches:'Pouches',necklaces:'Necklaces',bracelets:'Bracelets',christmas:'Christmas Decorations',coasters:'Coasters'};
 const matchesCategory=(filter,category)=>filter==='all'||filter===category||(filter==='jewelry'&&['necklaces','bracelets'].includes(category));
 let selectedProduct=null;
 let availability={};
@@ -23,7 +25,7 @@ function renderCatalog(){
  const image=productDialog
   ?`<button class="image-wrapper product-image-button" type="button" data-product-view="${p.id}" aria-label="${t('View {name}',{name:t(p.name)})}"><img src="${p.image}" alt="${t(p.name)}" loading="lazy"></button>`
   :`<div class="image-wrapper${p.gallery?' has-second-photo':''}"><img src="${p.image}" alt="${t(p.name)}" loading="lazy">${p.gallery?`<img class="second-photo" src="${p.gallery[1]}" alt="" loading="lazy">`:''}</div>`;
- card.innerHTML=`${image}<div class="product-info"><h3 class="product-title"><button type="button" class="product-title-btn" data-product-view="${p.id}">${t(p.name)}</button></h3>${p.code?`<p class="product-code">${p.code}</p>`:""}<p class="product-desc">${t(p.description)}</p><div class="product-buy"><span class="price">${p.catalogOnly?t("Price on request"):money(p.price)}</span>${p.catalogOnly?`<button class="add-btn" type="button" data-product-view="${p.id}">${t("View photos")}</button>`:`<button class="add-btn" data-add="${p.id}">${buyLabel(p.id)}</button>`}</div></div>`;
+ card.innerHTML=`${image}<div class="product-info"><h3 class="product-title"><button type="button" class="product-title-btn" data-product-view="${p.id}">${t(p.name)}</button></h3>${p.code?`<p class="product-code">${p.code}</p>`:""}<p class="product-desc">${t(p.description)}</p><div class="product-buy"><span class="price">${showPrice(p)}</span>${p.catalogOnly?`<button class="add-btn" type="button" data-product-view="${p.id}">${t("View photos")}</button>`:`<button class="add-btn" data-add="${p.id}">${buyLabel(p.id)}</button>`}</div></div>`;
  catalog.append(card);
 }
 }
@@ -52,8 +54,8 @@ function updateProductDialog(){
  }
  document.querySelector('#product-dialog-category').textContent=[t(categoryLabels[product.category]),product.code].filter(Boolean).join(' · ');
  document.querySelector('#product-dialog-title').textContent=t(product.name);
- document.querySelector('#product-dialog-description').textContent=t(product.description);
- document.querySelector('#product-dialog-price').textContent=product.catalogOnly?t('Price on request'):money(product.price);
+ document.querySelector('#product-dialog-description').textContent=[t(product.description),product.size].filter(Boolean).join(' · ');
+ document.querySelector('#product-dialog-price').textContent=showPrice(product);
  productDialogAdd.style.display=product.catalogOnly?'none':'';
  if(product.catalogOnly){productDialogAdd.removeAttribute('data-add');}else{productDialogAdd.dataset.add=product.id;}
  productDialogAdd.disabled=!!product.catalogOnly;
@@ -81,14 +83,14 @@ function renderBag(data){
 }
 async function loadBag(){const response=await fetch('/api/bag');const data=await response.json();if(!response.ok)throw new Error(data.error);renderBag(data);}
 async function changeBag(id,quantity){
- if(busy||vipSending)return;busy=true;vipSubmit.disabled=true;status.textContent=t("Saving your bag…");document.querySelectorAll('[data-add],[data-quantity]').forEach(b=>b.disabled=true);
+ if(busy||vipSending||placing)return;busy=true;vipSubmit.disabled=true;status.textContent=t("Saving your bag…");document.querySelectorAll('[data-add],[data-quantity]').forEach(b=>b.disabled=true);
  try{const response=await fetch('/api/bag',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({productId:id,quantity})});const data=await response.json();if(!response.ok)throw new Error(data.error);renderBag(data);status.textContent=t("Your bag is saved.");}
  catch{status.textContent=t("We could not save your bag. Please try again.");}
  finally{busy=false;vipSubmit.disabled=vipSending||!items.length;renderCheckout();document.querySelectorAll('[data-add]').forEach(b=>b.disabled=false);document.querySelectorAll('[data-quantity]').forEach(b=>b.disabled=Number(b.dataset.value)>20);}
 }
 document.addEventListener('click',async event=>{
  const view=event.target.closest('[data-product-view]');if(view){const product=products.find(item=>item.id===view.dataset.productView);if(product)openProduct(product);}
- const add=event.target.closest('[data-add]');if(add){if(busy||!purchasableProducts.some(p=>p.id===add.dataset.add))return;if(productDialog?.open)productDialog.close();bag.showModal();try{await loadBag();await changeBag(add.dataset.add,Math.min(20,(items.find(p=>p.id===add.dataset.add)?.quantity||0)+1));}catch{status.textContent=t("We could not open your bag. Please try again.");}}
+ const add=event.target.closest('[data-add]');if(add){if(busy||placing||!purchasableProducts.some(p=>p.id===add.dataset.add))return;if(productDialog?.open)productDialog.close();bag.showModal();try{await loadBag();await changeBag(add.dataset.add,Math.min(20,(items.find(p=>p.id===add.dataset.add)?.quantity||0)+1));}catch{status.textContent=t("We could not open your bag. Please try again.");}}
  const quantity=event.target.closest('[data-quantity]');if(quantity)await changeBag(quantity.dataset.quantity,Number(quantity.dataset.value));
  const close=event.target.closest('[data-close]');if(close)document.getElementById(close.dataset.close).close();
 });
@@ -156,7 +158,14 @@ function readyNote(p){
 
 // ---- Checkout ----
 const ordersKey='coscolin-orders';
-const savedOrders=()=>{try{return JSON.parse(localStorage.getItem(ordersKey)||'[]').filter(o=>o&&typeof o.token==='string'&&typeof o.number==='string').slice(0,5);}catch{return [];}};
+const pendingKey='coscolin-checkout-pending-v1';
+const readPending=()=>{try{return sessionStorage.getItem(pendingKey)}catch{return null}};
+const clearPending=()=>{try{sessionStorage.removeItem(pendingKey)}catch{}};
+let checkoutKey=readPending();
+function getCheckoutKey(){if(!checkoutKey){checkoutKey=crypto.randomUUID();try{sessionStorage.setItem(pendingKey,checkoutKey)}catch{}}return checkoutKey;}
+function completedOrder(result){if(!result||!result.token||!result.number)throw new Error('Your order could not be placed. Please try again.');try{sessionStorage.setItem(ordersKey,JSON.stringify([{number:result.number,token:result.token},...savedOrders()].slice(0,5)));}catch{}clearPending();checkoutKey=null;location.href='/order?o='+encodeURIComponent(result.token);}
+
+const savedOrders=()=>{try{return JSON.parse(sessionStorage.getItem(ordersKey)||'[]').filter(o=>o&&typeof o.token==='string'&&typeof o.number==='string').slice(0,5);}catch{return [];}};
 const vipSection=document.querySelector('.vip-waitlist');
 document.querySelector('.bag-total').insertAdjacentHTML('afterend',`<section class="checkout" id="checkout" aria-labelledby="checkout-title">
  <h2 id="checkout-title">Checkout</h2>
@@ -201,11 +210,13 @@ checkoutForm.addEventListener('submit',async event=>{
  const data=Object.fromEntries(new FormData(checkoutForm));
  placing=true;checkoutSubmit.disabled=true;checkoutStatus.textContent=t('Placing your order…');
  try{
-  const response=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,agree:!!data.agree,language:getLanguage()})});
+  const response=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,agree:!!data.agree,language:getLanguage(),checkoutKey:getCheckoutKey()})});
   const result=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(result.error||'');
-  try{localStorage.setItem(ordersKey,JSON.stringify([{number:result.number,token:result.token},...savedOrders()].slice(0,5)));}catch{}
-  checkoutStatus.textContent=t('Order {number} placed. Opening your payment page…',{number:result.number});
-  location.href=`/order?o=${encodeURIComponent(result.token)}`;
+  if(!response.ok){if(response.status>=400&&response.status<500){clearPending();checkoutKey=null;}throw new Error(result.error||'');}
+  checkoutStatus.textContent='Order '+result.number+' placed. Opening your payment page…';
+  completedOrder(result);
  }catch(error){checkoutStatus.textContent=error.message?t(error.message):t('Your order could not be placed. Please try again.');placing=false;renderCheckout();}
 });
+
+// Recover an already-created order after a lost response; this request cannot create an order.
+if(checkoutKey){(async()=>{placing=true;renderCheckout();try{const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({checkoutKey,retryOnly:true})});if(r.ok){completedOrder(await r.json());return;}if(r.status===404||r.status===400){clearPending();checkoutKey=null;}}catch{}finally{placing=false;renderCheckout();}})();}
