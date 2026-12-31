@@ -20,8 +20,10 @@ if(!document.querySelector('#product-dialog')){
 const productDialog=document.querySelector('#product-dialog');
 const productDialogAdd=document.querySelector('#product-dialog-add');
 productDialog.setAttribute('data-i18n-skip','');
-const categoryLabels={bags:'Bags & totes',charms:'Charms & Keychains',jewelry:'Jewelry',pouches:'Pouches',necklaces:'Necklaces',bracelets:'Bracelets',christmas:'Christmas Decorations',coasters:'Coasters'};
-const matchesCategory=(filter,category)=>filter==='all'||filter===category||(filter==='jewelry'&&['necklaces','bracelets'].includes(category));
+const categoryLabels={bags:'Bags & totes',charms:'Charms & Keychains',jewelry:'Jewelry',pouches:'Pouches',necklaces:'Necklaces',bracelets:'Bracelets',christmas:'Festive Decorations',coasters:'Coasters',pillows:'Pillows',lamps:'Lamps','floor-lamps':'Floor lamps','table-lamps':'Table lamps','ceiling-lamps':'Ceiling lamps',slippers:'House slippers'};
+const lampCategories=['floor-lamps','table-lamps','ceiling-lamps'];
+const categoryGroups={jewelry:['necklaces','bracelets','charms'],home:['christmas','pillows','coasters','lamps',...lampCategories,'slippers'],lamps:lampCategories};
+const matchesCategory=(filter,category)=>filter==='all'||filter===category||categoryGroups[filter]?.includes(category)===true;
 let selectedProduct=null;
 let availability={};
 const buyLabel=id=>availability[id]===undefined?t('Add to bag'):availability[id]?t('Add to bag'):t('Pre-order');
@@ -73,21 +75,27 @@ function updateProductDialog(){
  note.textContent=availability[product.id]===undefined?'':availability[product.id]?t('In stock – ready to ship'):t('Pre-order – made for you, ships in about {weeks} weeks',{weeks:shop.preorderWeeks});
 }
 renderCatalog();updateGiftFeature();
-const jewelryFilter=document.querySelector('#jewelry-filter');
-const jewelryCategories=['jewelry','necklaces','bracelets'];
 function applyCategoryFilter(filter){
  activeFilter=filter;
- for(const button of document.querySelectorAll('button.filter-btn')){
-  const active=button.dataset.filter===filter;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));
+ for(const button of document.querySelectorAll('.category-menu .filter-btn')){
+  const active=button.dataset.filter===filter;button.classList.toggle('active',active);
+  if(button.tagName==='BUTTON')button.setAttribute('aria-pressed',String(active));
  }
- if(jewelryFilter){
-  const active=jewelryCategories.includes(filter);jewelryFilter.value=active?filter:'';jewelryFilter.classList.toggle('active',active);
+ let visible=0;
+ for(const card of document.querySelectorAll('.product-card')){
+  const match=matchesCategory(filter,card.dataset.category);card.classList.toggle('hidden',!match);if(match)visible++;
  }
- for(const card of document.querySelectorAll('.product-card'))card.classList.toggle('hidden',!matchesCategory(filter,card.dataset.category));
+ const empty=document.querySelector('#catalog-empty');
+ if(empty){empty.hidden=visible>0;empty.textContent=visible?'':t('No products in this category yet.');}
  updateGiftFeature();
 }
-for(const button of document.querySelectorAll('button.filter-btn'))button.addEventListener('click',()=>applyCategoryFilter(button.dataset.filter));
-jewelryFilter?.addEventListener('change',()=>applyCategoryFilter(jewelryFilter.value||'jewelry'));
+for(const button of document.querySelectorAll('.category-menu .filter-btn'))button.addEventListener('click',()=>{
+ applyCategoryFilter(button.dataset.filter);
+ if(button.tagName==='SUMMARY'){
+  const group=button.parentElement;
+  for(const siblings of group.parentElement.children)if(siblings!==group&&siblings.matches('details'))siblings.open=false;
+ }
+});
 let items=[];let busy=false;let vipSending=false;
 const vipForm=document.querySelector("#vip-form");
 const vipSubmit=document.querySelector("#vip-submit");

@@ -59,8 +59,8 @@ export const products = [
     "description": "Denim, rope handles, and an eye for detail.",
     "gallery": [
       "/images/terra-mare-laura-hero.jpg",
-      "/images/campaign/b-001-lifestyle.webp",
-      "/images/campaign/b-001-product.webp"
+      "/images/campaign/b-001-product.webp",
+      "/images/campaign/b-001-lifestyle.webp"
     ],
     "image": "/images/terra-mare-laura-hero.jpg",
     "reviewPhotos": [
@@ -98,8 +98,8 @@ export const products = [
     "description": "Soft olive tones. An everyday utility silhouette.",
     "gallery": [
       "/images/military-bag.jpg",
-      "/images/campaign/b-003-lifestyle.webp",
-      "/images/campaign/b-003-product.webp"
+      "/images/campaign/b-003-product.webp",
+      "/images/campaign/b-003-lifestyle.webp"
     ],
     "image": "/images/military-bag.jpg",
     "reviewPhotos": [

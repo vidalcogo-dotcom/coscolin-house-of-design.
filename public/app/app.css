@@ -173,3 +173,15 @@ dialog::backdrop{background:#1b211acc;backdrop-filter:blur(3px)}
  body:not([data-screen="catalog"]) .app-hero>img{top:calc(48px + env(safe-area-inset-top));bottom:auto;height:auto;aspect-ratio:1122/1402;-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent)}
  body:not([data-screen="catalog"]) .hero-cta{bottom:calc(215px + env(safe-area-inset-bottom))}
 }
+
+    .filter-container.category-menu{flex-wrap:wrap;overflow:visible;align-items:flex-start;justify-content:center}
+    .category-menu .category-group{position:relative;max-width:100%}
+    .category-menu summary.filter-btn{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:.6rem;cursor:pointer}
+    .category-menu summary::-webkit-details-marker{display:none}
+    .category-menu summary::after{content:"▾"}
+    .category-menu details[open]>summary::after{content:"▴"}
+    .category-menu .category-submenu{display:grid;gap:.35rem;padding:.5rem;min-width:10rem;border:1px solid var(--line);border-radius:8px;margin-top:.35rem}
+    .category-menu .category-submenu .filter-btn{width:100%;text-align:left;white-space:normal}
+    .category-menu .category-nested .category-submenu{min-width:0;margin-left:.45rem}
+    .category-menu details:has(.filter-btn.active)>summary{border-color:var(--green);font-weight:600}
+    #catalog-empty{text-align:center;padding:2rem 0;color:var(--muted)}

@@ -18,10 +18,8 @@ for (const button of screenButtons) {
 document.querySelector('[data-open-catalog]').addEventListener('click', () => showScreen('catalog'));
 for (const button of document.querySelectorAll('[data-quick-filter]')) {
   button.addEventListener('click', () => {
-    if(button.dataset.quickFilter==='jewelry'){
-      const select=document.querySelector('#jewelry-filter');
-      select.value='jewelry';select.dispatchEvent(new Event('change'));
-    }else document.querySelector(`[data-filter="${button.dataset.quickFilter}"]`).click();
+    const target=document.querySelector(`[data-filter="${button.dataset.quickFilter}"]`);
+    if(target){for(let group=target.closest('details');group;group=group.parentElement.closest('details'))group.open=true;if(target.tagName==='SUMMARY'&&target.parentElement.open)target.parentElement.open=false;target.click();}
     showScreen('catalog');
   });
 }
