@@ -777,5 +777,177 @@ export const campaignProducts = [
       "/images/campaign/x-003-product.webp",
       "/images/campaign/x-003-lifestyle.webp"
     ]
+  },
+  {
+    "id": "co-001",
+    "name": "Violet Meadow",
+    "category": "coasters",
+    "description": "CO-001 · Floral coaster with yellow and violet flowers, white border and braided corner tassels.",
+    "catalogOnly": true,
+    "image": "/images/home/co-001-1.webp",
+    "gallery": [
+      "/images/home/co-001-1.webp",
+      "/images/home/co-001-2.webp",
+      "/images/home/co-001-3.webp"
+    ]
+  },
+  {
+    "id": "co-002",
+    "name": "Botanical Garden",
+    "category": "coasters",
+    "description": "CO-002 · Multicolour botanical floral coaster with white border and four braided corner tassels.",
+    "catalogOnly": true,
+    "image": "/images/home/co-002-1.webp",
+    "gallery": [
+      "/images/home/co-002-1.webp",
+      "/images/home/co-002-2.webp",
+      "/images/home/co-002-3.webp"
+    ]
+  },
+  {
+    "id": "cu-001",
+    "name": "Sand Geometry",
+    "category": "cushions",
+    "description": "CU-001 · Square cream and beige woven geometric cushion with a plain taupe reverse.",
+    "catalogOnly": true,
+    "image": "/images/home/cu-001-1.webp",
+    "gallery": [
+      "/images/home/cu-001-1.webp",
+      "/images/home/cu-001-2.webp",
+      "/images/home/cu-001-3.webp"
+    ]
+  },
+  {
+    "id": "cu-002",
+    "name": "Earth Geometry",
+    "category": "cushions",
+    "description": "CU-002 · Rectangular cream and beige woven geometric cushion with a brown reverse.",
+    "catalogOnly": true,
+    "image": "/images/home/cu-002-1.webp",
+    "gallery": [
+      "/images/home/cu-002-1.webp",
+      "/images/home/cu-002-2.webp",
+      "/images/home/cu-002-3.webp"
+    ]
+  },
+  {
+    "id": "cu-003",
+    "name": "Olive Botanical",
+    "category": "cushions",
+    "description": "CU-003 · White square cushion with an olive botanical motif and plain white reverse.",
+    "catalogOnly": true,
+    "image": "/images/home/cu-003-1.webp",
+    "gallery": [
+      "/images/home/cu-003-1.webp",
+      "/images/home/cu-003-2.webp",
+      "/images/home/cu-003-3.webp"
+    ]
+  },
+  {
+    "id": "cu-004",
+    "name": "Azure & Mustard",
+    "category": "cushions",
+    "description": "CU-004 · Blue and grey patterned square cushion with mustard reverse and blue-yellow corner tassels.",
+    "catalogOnly": true,
+    "image": "/images/home/cu-004-1.webp",
+    "gallery": [
+      "/images/home/cu-004-1.webp",
+      "/images/home/cu-004-2.webp",
+      "/images/home/cu-004-3.webp"
+    ]
+  },
+  {
+    "id": "cu-005",
+    "name": "Terra Geometry",
+    "category": "cushions",
+    "description": "CU-005 · Long cream and beige woven geometric cushion with a warm orange reverse.",
+    "catalogOnly": true,
+    "image": "/images/home/cu-005-1.webp",
+    "gallery": [
+      "/images/home/cu-005-1.webp",
+      "/images/home/cu-005-2.webp",
+      "/images/home/cu-005-3.webp"
+    ]
+  },
+  {
+    "id": "cu-006",
+    "name": "Indigo Fringe",
+    "category": "cushions",
+    "description": "CU-006 · Rectangular woven cream and beige cushion with fringed edges and dark indigo denim reverse.",
+    "catalogOnly": true,
+    "image": "/images/home/cu-006-1.webp",
+    "gallery": [
+      "/images/home/cu-006-1.webp",
+      "/images/home/cu-006-2.webp",
+      "/images/home/cu-006-3.webp"
+    ]
+  },
+  {
+    "id": "l-001",
+    "name": "Salmon Glow",
+    "category": "lighting",
+    "description": "L-001 · Salmon and blue cylindrical floor lamp with a refined wood-toned base.",
+    "catalogOnly": true,
+    "image": "/images/home/l-001-1.webp",
+    "gallery": [
+      "/images/home/l-001-1.webp"
+    ]
+  },
+  {
+    "id": "l-002",
+    "name": "Crimson Lace",
+    "category": "lighting",
+    "description": "L-002 · Decorative red lace table lamp with floral detailing and sculptural base.",
+    "catalogOnly": true,
+    "image": "/images/home/l-002-1.webp",
+    "gallery": [
+      "/images/home/l-002-1.webp"
+    ]
+  },
+  {
+    "id": "l-003",
+    "name": "Geometric Pendant",
+    "category": "lighting",
+    "description": "L-003 · Handcrafted cream pendant shade with black and red geometric details.",
+    "catalogOnly": true,
+    "image": "/images/home/l-003-1.webp",
+    "gallery": [
+      "/images/home/l-003-1.webp"
+    ]
+  },
+  {
+    "id": "l-004",
+    "name": "Braided Glow",
+    "category": "lighting",
+    "description": "L-004 · Small hanging bedside lamp with cream fabric and burgundy braided cord.",
+    "catalogOnly": true,
+    "image": "/images/home/l-004-1.webp",
+    "gallery": [
+      "/images/home/l-004-1.webp",
+      "/images/home/l-004-2.webp"
+    ]
+  },
+  {
+    "id": "l-005",
+    "name": "Wooden Glow",
+    "category": "lighting",
+    "description": "L-005 · Small wall-hung wooden slat bedside lamp with rope suspension.",
+    "catalogOnly": true,
+    "image": "/images/home/l-005-1.webp",
+    "gallery": [
+      "/images/home/l-005-1.webp",
+      "/images/home/l-005-2.webp"
+    ]
+  },
+  {
+    "id": "l-006",
+    "name": "Amber Lace",
+    "category": "lighting",
+    "description": "L-006 · Cream and peach lace floor lamp with warm glow and a refined wood-toned base.",
+    "catalogOnly": true,
+    "image": "/images/home/l-006-1.webp",
+    "gallery": [
+      "/images/home/l-006-1.webp"
+    ]
   }
 ];

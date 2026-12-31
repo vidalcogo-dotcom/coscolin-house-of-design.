@@ -11,7 +11,7 @@ if(!document.querySelector('#product-dialog')){
 const productDialog=document.querySelector('#product-dialog');
 const productDialogAdd=document.querySelector('#product-dialog-add');
 productDialog.setAttribute('data-i18n-skip','');
-const categoryLabels={bags:'Bags & totes',charms:'Charms & Keychains',jewelry:'Jewelry',pouches:'Pouches',necklaces:'Necklaces',bracelets:'Bracelets',christmas:'Christmas Decorations'};
+const categoryLabels={bags:'Bags & totes',charms:'Charms & Keychains',jewelry:'Jewelry',pouches:'Pouches',necklaces:'Necklaces',bracelets:'Bracelets',christmas:'Christmas Decorations',lighting:'Lighting',cushions:'Cushions',coasters:'Coasters'};
 const matchesCategory=(filter,category)=>filter==='all'||filter===category||(filter==='jewelry'&&['necklaces','bracelets'].includes(category));
 let selectedProduct=null;
 let availability={};
